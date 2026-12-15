@@ -147,7 +147,11 @@ export default async function handler(req, res) {
   }
   if (body.action === 'save-scorecard') {
     if (user.email !== WEEK_DELETE_EMAIL) return json(res, 403, { error: 'Only M. Elbanna can change the shared scorecard.' });
-    if (typeof body.fileName !== 'string' || !body.fileName || !body.config || typeof body.config !== 'object' || !Array.isArray(body.config.criteria) || body.config.criteria.length > 200 || JSON.stringify(body.config).length > 100000) return json(res, 400, { error: 'Invalid scorecard configuration.' });
+    if (typeof body.fileName !== 'string' || !body.fileName.trim()) return json(res, 400, { error: 'Scorecard file name is missing.' });
+    if (!body.config || typeof body.config !== 'object') return json(res, 400, { error: 'Scorecard configuration is missing.' });
+    if (!Array.isArray(body.config.criteria)) return json(res, 400, { error: 'Scorecard criteria list is missing or invalid.' });
+    if (body.config.criteria.length > 200) return json(res, 400, { error: 'Scorecard has too many criteria.' });
+    if (JSON.stringify(body.config).length > 1000000) return json(res, 400, { error: 'Scorecard configuration exceeds the 1 MB limit.' });
     try {
       const state = await updateState(shared => { shared.scorecard = { fileName: body.fileName, config: body.config, updatedAt: new Date().toISOString(), updatedBy: user.email }; });
       return json(res, 200, state);
