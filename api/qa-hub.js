@@ -84,9 +84,9 @@ function safeOrigin(req) {
 
 async function readState() {
   const raw = await redis(['GET', STATE_KEY]);
-  if (!raw) return { audits: [], overrides: {} };
+  if (!raw) return { audits: [], overrides: {}, scorecard: null };
   const state = JSON.parse(raw);
-  return { audits: Array.isArray(state.audits) ? state.audits : [], overrides: state.overrides && typeof state.overrides === 'object' ? state.overrides : {} };
+  return { audits: Array.isArray(state.audits) ? state.audits : [], overrides: state.overrides && typeof state.overrides === 'object' ? state.overrides : {}, scorecard: state.scorecard && typeof state.scorecard === 'object' ? state.scorecard : null };
 }
 
 async function updateState(mutator) {
@@ -140,6 +140,18 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'GET, POST');
     return json(res, 405, { error: 'Method not allowed.' });
+  }
+  if (body.action === 'save-scorecard') {
+    if (user.email !== WEEK_DELETE_EMAIL) return json(res, 403, { error: 'Only M. Elbanna can change the shared scorecard.' });
+    if (typeof body.fileName !== 'string' || !body.fileName || !body.config || typeof body.config !== 'object' || !Array.isArray(body.config.criteria) || body.config.criteria.length > 200 || JSON.stringify(body.config).length > 100000) return json(res, 400, { error: 'Invalid scorecard configuration.' });
+    try {
+      const state = await updateState(shared => { shared.scorecard = { fileName: body.fileName, config: body.config, updatedAt: new Date().toISOString(), updatedBy: user.email }; });
+      return json(res, 200, state);
+    } catch (error) {
+      const status = error.status || (String(error.message).includes('busy') ? 503 : 500);
+      if (status >= 500) console.error(error);
+      return json(res, status, { error: status === 500 ? 'Shared scorecard could not be saved.' : error.message });
+    }
   }
   if (!user.canEdit) return json(res, 403, { error: 'This account cannot create or change audits.' });
 
