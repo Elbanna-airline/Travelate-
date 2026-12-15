@@ -23,15 +23,19 @@ function json(res, status, value) {
   res.end(JSON.stringify(value));
 }
 
-function configReady() {
-  return !!(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN && process.env.QA_HUB_SESSION_SECRET);
+function redisUrl() { return process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL; }
+function redisToken() { return process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN; }
+function configReady() { return !!(redisUrl() && redisToken()); }
+function sessionSecret() {
+  if (process.env.QA_HUB_SESSION_SECRET) return process.env.QA_HUB_SESSION_SECRET;
+  return crypto.createHash('sha256').update(`${redisToken()}|${SALT}session`).digest('hex');
 }
 
 async function redis(command) {
-  const url = process.env.UPSTASH_REDIS_REST_URL.replace(/\/$/, '');
+  const url = redisUrl().replace(/\/$/, '');
   const response = await fetch(url, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${process.env.UPSTASH_REDIS_REST_TOKEN}`, 'Content-Type': 'application/json' },
+    headers: { Authorization: `Bearer ${redisToken()}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(command),
   });
   const data = await response.json();
@@ -44,7 +48,7 @@ function b64(value) {
 }
 
 function sign(value) {
-  return crypto.createHmac('sha256', process.env.QA_HUB_SESSION_SECRET).update(value).digest('base64url');
+  return crypto.createHmac('sha256', sessionSecret()).update(value).digest('base64url');
 }
 
 function issueCookie(user, req) {
