@@ -1,0 +1,87 @@
+import crypto from 'node:crypto';
+import { USERS, SALT, json, redis, sign, b64, requestBody, safeOrigin, configReady } from './qa-hub.js';
+
+const ADMIN = 'm.elbanna@tawasul-eg.com';
+const C = 'qa_dept_session';
+const K = n => `tawasul:dept:${n}`;
+const same = (x, y) => x.length === y.length && crypto.timingSafeEqual(Buffer.from(x), Buffer.from(y));
+const hash = (p, salt) => crypto.scryptSync(p, salt, 32).toString('hex');
+const all = async n => {
+  const r = await redis(['HGETALL', K(n)]) || [];
+  return r.filter((_, i) => i % 2).map(v => JSON.parse(v));
+};
+const put = (n, id, v) => redis(['HSET', K(n), id, JSON.stringify(v)]);
+async function find(email) {
+  const base = USERS.find(u => u.email === email);
+  if (base) return { email, base, role: base.role, canAudit: base.canEdit };
+  const raw = await redis(['HGET', K('users'), email]);
+  return raw ? JSON.parse(raw) : null;
+}
+async function session(req) {
+  const t = (req.headers.cookie || '').split(';').map(x => x.trim()).find(x => x.startsWith(C + '='))?.slice(C.length + 1);
+  const [p, s] = (t || '').split('.');
+  if (!p || !s || !same(s, sign('dept.' + p))) return null;
+  const d = JSON.parse(Buffer.from(p, 'base64url'));
+  return d.exp > Date.now() ? find(d.email) : null;
+}
+
+export default async function handler(req, res) {
+  if (!configReady()) return json(res, 503, { error: 'Storage is not configured.' });
+  if (!safeOrigin(req)) return json(res, 403, { error: 'Rejected.' });
+  try {
+    const b = requestBody(req);
+    if (b.action === 'login') {
+      const email = String(b.email || '').trim().toLowerCase();
+      const tries = await redis(['INCR', K('try:' + email)]);
+      if (tries === 1) await redis(['EXPIRE', K('try:' + email), 900]);
+      if (tries > 10) return json(res, 429, { error: 'Too many attempts. Wait 15 minutes.' });
+      const u = await find(email), pw = String(b.password || '');
+      const ok = u && (u.base
+        ? same(crypto.createHash('sha256').update(`${SALT}${email}|${pw}`).digest('hex'), u.base.hash)
+        : same(hash(pw, u.salt), u.hash));
+      if (!ok) return json(res, 401, { error: 'Email or password is incorrect.' });
+      const p = b64(JSON.stringify({ email, exp: Date.now() + 864e5 }));
+      res.setHeader('Set-Cookie', `${C}=${p}.${sign('dept.' + p)}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=86400`);
+      return json(res, 200, { ok: true });
+    }
+    if (b.action === 'logout') {
+      res.setHeader('Set-Cookie', `${C}=; Path=/; Max-Age=0`);
+      return json(res, 200, { ok: true });
+    }
+    const me = await session(req);
+    if (!me) return json(res, 401, { error: 'Please sign in.' });
+    const admin = me.email === ADMIN;
+    if (req.method === 'POST') {
+      const d = b.data || {};
+      if (b.action === 'save-audit') {
+        if (!me.canAudit) return json(res, 403, { error: 'This account cannot audit.' });
+        if (!d.agent || !d.ref || !['E-commerce', 'Concierge'].includes(d.dept)) return json(res, 400, { error: 'Agent and reference are required.' });
+        const id = crypto.randomUUID();
+        await put('audits', id, { ...d, id, by: me.email, at: new Date().toISOString() });
+      } else {
+        if (!admin) return json(res, 403, { error: 'Admin only.' });
+        if (b.action === 'save-staff') {
+          if (!String(d.name || '').trim()) return json(res, 400, { error: 'Name is required.' });
+          const id = d.id || crypto.randomUUID();
+          await put('staff', id, { id, name: String(d.name).trim(), dept: d.dept, title: d.title });
+        } else if (b.action === 'delete-staff') await redis(['HDEL', K('staff'), String(d.id)]);
+        else if (b.action === 'save-user') {
+          const email = String(d.email || '').trim().toLowerCase();
+          if (!email.includes('@') || String(d.password || '').length < 10) return json(res, 400, { error: 'Valid email and a password of 10+ characters are required.' });
+          if (USERS.some(u => u.email === email)) return json(res, 400, { error: 'This is a built-in account.' });
+          const salt = crypto.randomBytes(16).toString('hex');
+          await put('users', email, { email, role: d.role, canAudit: !!d.canAudit, salt, hash: hash(d.password, salt) });
+        } else if (b.action === 'delete-user') await redis(['HDEL', K('users'), String(d.email)]);
+        else return json(res, 400, { error: 'Unknown action.' });
+      }
+    }
+    return json(res, 200, {
+      me: { email: me.email, role: me.role, canAudit: me.canAudit, admin },
+      staff: await all('staff'), audits: await all('audits'),
+      users: admin ? (await all('users')).map(({ email, role, canAudit }) => ({ email, role, canAudit })) : [],
+    });
+  } catch (e) {
+    console.error(e);
+    return json(res, 500, { error: 'Server error.' });
+  }
+}

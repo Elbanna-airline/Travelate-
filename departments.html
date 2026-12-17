@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tawasul QA · Departments</title>
+<style>body{font:15px system-ui,sans-serif;max-width:860px;margin:auto;padding:16px;color:#14213d;background:#f6f8fb}h1{color:#0b3d91}input,select,button{font:inherit;padding:8px;margin:4px;border:1px solid #c5cede;border-radius:6px}button{background:#0b3d91;color:#fff;cursor:pointer}.c{background:#fff;border-radius:8px;padding:12px;margin:10px 0}.r{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid #eee}#score{font-size:22px;font-weight:700}</style></head><body><h1>Quality Departments</h1><div id="app"></div><script>
+const $=s=>document.querySelector(s),app=$('#app'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const opt=a=>a.map(x=>`<option>${esc(x)}</option>`).join(''),sel=(id,a)=>`<select id="${id}">${opt(a)}</select>`,inp=(id,p,t='text')=>`<input id="${id}" type="${t}" placeholder="${p}">`,val=id=>$('#'+id).value;
+const DEPTS=['E-commerce','Concierge'],TITLES=['Agent','Team Leader','Quality Supervisor','Quality Team Lead','Supervisor','Manager'];
+/* code|name|call|whatsapp|email */
+const E=`1.1|Confirms Reference ID|2|2|2
+1.2|Names correct sub-brand|2|2|2
+1.3|Gives own name|2|2|2
+1.4|Uses traveller name|2|2|2
+3.1|Summarises plan of action|4|4|3
+3.2|Asks probing questions|4|4|3
+3.3|Confirms understanding|3|3|2
+3.4|No unnecessary questions|3|3|2
+4.1|Waiting-time estimate|2|2|2
+4.2|Refreshes hold/waiting time|2|2|2
+4.3|Follows hold guidelines|2|2|2
+4.4|Completes case documentation|3|3|3
+4.5|Accurate, complete information|3|3|3
+4.6|Confirms changes before finalising|3|3|3
+5.1|Offers options|3|3|3
+5.2|Gives refund timeline|3|3|3
+5.3|Gives correct SLA|3|3|3
+5.4|Answers all questions|3|3|5
+5.5|Advises refund amount|3|3|3
+6.1|Positive, empathetic language|7|6|6
+6.2|Explains policy clearly|5|4|4
+7.1|Grammar and structure|6|5|5
+7.2|Professional tone and wording|6|5|4
+7.3|Email format|0|0|4
+7.4|Personalised template|0|4|4
+8.1|Documents longer handling time|9|9|9
+9.1|No repeated information requests|5|5|4
+9.2|Relevant answer|4|4|4
+13.1|Thanks using brand name|3|3|3
+13.2|Offers further assistance|3|3|3`.split('\n').map(l=>l.split('|'));
+const AF=['Verification not performed when needed','Incorrect verification accepted','Talked down to traveller','Rude language or tone','Misrepresented company/brand/supplier','Profanity','Refused to help / did not use tools','Directed traveller to vendor','Ended interaction on traveller','Major overpromising','Delayed greeting / first response','Critical wrong or missing information','De-escalation / complaint request not done','Payout or financial loss','Jargon or internal screenshot','Much longer handling time, no note','Case status not updated'];
+/* code|name|points */
+const CO=`1.1|Opening & Brand ID|10
+2.1|Policy & Eligibility|10
+3.1|Structured Request Recap|15
+4.1|Supplier Email Accuracy (Auto-Fail)|12
+4.2|Limousine T&Cs (Auto-Fail)|8
+4.3|Visa Documents & Appointment (Auto-Fail)|15
+5.1|First Response Time (45s)|5
+5.2|Reply SLA & Hold (2 min)|10
+6.1|Written Communication & Tone|5
+7.1|Final Recap & Branded Closing|10`.split('\n').map(l=>l.split('|'));
+let S,tab='audit',dept='E-commerce';
+async function api(action,data){const r=await fetch('/api/departments',action?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,data,...(action==='login'?data:{})})}:{}),j=await r.json();if(!r.ok){if(r.status===401&&!action)return login();alert(j.error);throw j}return j}
+function login(){app.innerHTML=`<div class="c">${inp('em','Email','email')}${inp('pw','Password','password')}<button id="go">Sign in</button></div>`;$('#go').onclick=async()=>{await api('login',{email:val('em'),password:val('pw')});load()}}
+async function load(){const j=await api();if(j){S=j;draw()}}
+async function send(a,d){S=await api(a,d);draw()}
+function draw(){const tabs=['audit','history',...(S.me.admin?['admin']:[])];app.innerHTML=`<p>${esc(S.me.email)} · <a href="Quality-Qgo.html">Sales audit</a></p>${tabs.map(t=>`<button data-t="${t}">${t}</button>`).join('')}<button id="out">Sign out</button><div id="v"></div>`;app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});$('#out').onclick=async()=>{await api('logout');login()};({audit,history,admin})[tab]()}
+function audit(){const v=$('#v');if(!S.me.canAudit){v.innerHTML='<p>This account is view only.</p>';return}const ec=dept==='E-commerce',people=S.staff.filter(p=>p.dept===dept),names=t=>people.filter(p=>p.title===t).map(p=>p.name);
+v.innerHTML=`<div class="c">Department ${sel('dp',DEPTS)} ${ec?'Channel '+sel('mode',['Call','WhatsApp','Email']):'Service '+sel('mode',['Limousine','Visa','Both'])}<br>Agent ${sel('agent',names('Agent'))} Leader ${sel('lead',names('Team Leader'))} Brand ${sel('brand',ec?['YabeelaSafra','NBK Miles','NBK KWT','ABK','Qgo']:['NBK','ABK','Concierge'])}<br>${inp('ref','Reference ID / chat link')}${inp('note','Comments and evidence')}</div><div id="items" class="c"></div><div id="afs" class="c"></div><div id="score"></div><button id="save">Save audit</button>`;
+$('#dp').value=dept;$('#dp').onchange=e=>{dept=e.target.value;audit()};
+const items=()=>{const m=val('mode'),ci={Call:2,WhatsApp:3,Email:4}[m];
+$('#items').innerHTML=(ec?E.filter(x=>+x[ci]).map(x=>[x[0],x[1],+x[ci],m==='Email'&&['4.1','4.2','4.3'].includes(x[0])?['N/A']:['Met','Not met','N/A']]):CO.map(x=>{const off=(m==='Visa'&&['4.1','4.2'].includes(x[0]))||(m==='Limousine'&&x[0]==='4.3');return[x[0],x[1],+x[2],off?['N/A']:['4.1','4.3'].includes(x[0])?['Yes','No','N/A']:['1.1','3.1','5.1','5.2','6.1','7.1'].includes(x[0])?['Yes','Partial','No']:['Yes','Partial','No','N/A']]})).map(([c,n,p,o])=>`<div class="r"><span>${c} ${n} (${p})</span><select data-c="${c}" data-p="${p}">${opt(o)}</select></div>`).join('');
+$('#afs').innerHTML='<b>Auto Fail</b><br>'+(ec?AF:['Manual auto-fail']).map((t,i)=>`<label><input type="checkbox" value="${ec?'AF-'+String(i+1).padStart(2,'0'):'Manual'}"> ${t}</label><br>`).join('');calc()};
+const calc=()=>{let got=0,max=0,fail=[...v.querySelectorAll('#afs input:checked')].map(x=>x.value);const ratings={};v.querySelectorAll('[data-c]').forEach(s=>{const r=s.value,p=+s.dataset.p,c=s.dataset.c;ratings[c]=r;if(!ec&&r==='N/A')return;max+=p;got+=r==='Partial'?p/2:['Met','Yes','N/A'].includes(r)?p:0;if(!ec&&r==='No'&&c[0]==='4')fail.push(c)});const score=fail.length?0:Math.round(got/max*1000)/10;
+const band=fail.length?'Auto Fail':ec?(score>=85?'Excellent':score>=80?'Target met':'Below target'):(score>=90?'Pass - Exceeds':score>=80?'Pass - Meets':'Fail - Coaching');$('#score').textContent=score+'% · '+band;return{score,band,fail,ratings}};
+$('#mode').onchange=items;v.oninput=e=>{if(e.target.closest('#items,#afs'))calc()};items();
+$('#save').onclick=async()=>{await send('save-audit',{dept,mode:val('mode'),agent:val('agent'),leader:val('lead'),brand:val('brand'),ref:val('ref'),note:val('note'),...calc()});alert('Saved')}}
+function history(){$('#v').innerHTML=S.audits.sort((a,b)=>b.at.localeCompare(a.at)).map(a=>`<div class="c"><b>${esc(a.score)}% ${esc(a.band)}</b> · ${esc(a.dept)} · ${esc(a.mode)}<br>${esc(a.agent)} · ${esc(a.ref)} · ${esc(a.at.slice(0,10))} · by ${esc(a.by)}<br>${esc(a.note)}</div>`).join('')||'<p>No audits yet.</p>'}
+function admin(){const row=(t,k,id)=>`<div class="r"><span>${esc(t)}</span><button data-del="${k}" data-id="${esc(id)}">Delete</button></div>`;
+$('#v').innerHTML=`<div class="c"><b>Add agent / leader</b><br>${inp('sn','Name')}${sel('sd',DEPTS)}${sel('st',TITLES)}<button id="as">Add</button>${S.staff.map(p=>row(`${p.name} · ${p.dept} · ${p.title}`,'staff',p.id)).join('')}</div><div class="c"><b>Create or reset user</b><br>${inp('ue','Email','email')}${inp('up','Password (10+)','password')}${sel('ur',TITLES.slice(1))}<label><input type="checkbox" id="uc" checked> can audit</label><button id="au">Save</button>${S.users.map(u=>row(`${u.email} · ${u.role}${u.canAudit?' · auditor':''}`,'user',u.email)).join('')}</div>`;
+$('#as').onclick=()=>send('save-staff',{name:val('sn'),dept:val('sd'),title:val('st')});$('#au').onclick=()=>send('save-user',{email:val('ue'),password:val('up'),role:val('ur'),canAudit:$('#uc').checked});
+document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>send('delete-'+b.dataset.del,{id:b.dataset.id,email:b.dataset.id}))}
+load();
+</script></body></html>

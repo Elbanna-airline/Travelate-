@@ -205,3 +205,5 @@ export default async function handler(req, res) {
     return json(res, status, { error: status === 500 ? 'Shared audit operation failed.' : error.message });
   }
 }
+
+export { USERS, SALT, json, redis, sign, b64, requestBody, safeOrigin, configReady };
