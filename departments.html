@@ -1,5 +1,69 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tawasul QA · Departments</title>
-<style>body{font:15px system-ui,sans-serif;max-width:860px;margin:auto;padding:16px;color:#14213d;background:#f6f8fb}h1{color:#0b3d91}input,select,button{font:inherit;padding:8px;margin:4px;border:1px solid #c5cede;border-radius:6px}button{background:#0b3d91;color:#fff;cursor:pointer}.c{background:#fff;border-radius:8px;padding:12px;margin:10px 0}.r{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid #eee}#score{font-size:22px;font-weight:700}</style></head><body><h1>Quality Departments</h1><div id="app"></div><script>
+<!doctype html><html lang="en" class="tq-locked"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tawasul-QA Hub · Departments</title><link rel="stylesheet" href="departments.css"></head><body>
+<div class="tq-login" id="tq-login" role="dialog" aria-modal="true" aria-labelledby="tq-title">
+  <div class="tq-card" id="tq-card">
+    <section class="tq-side">
+      <div class="tq-rings" aria-hidden="true"></div>
+      <svg class="tq-net" viewBox="0 0 430 330" aria-hidden="true">
+        <g>
+          <line x1="300" y1="40" x2="238" y2="132"/><line x1="238" y1="132" x2="352" y2="104"/><line x1="352" y1="104" x2="300" y2="40"/>
+          <line x1="238" y1="132" x2="318" y2="210"/><line x1="352" y1="104" x2="318" y2="210"/><line x1="300" y1="40" x2="318" y2="210"/>
+          <line x1="318" y1="210" x2="262" y2="274"/><line x1="238" y1="132" x2="196" y2="226"/><line x1="196" y1="226" x2="262" y2="274"/>
+        </g>
+        <circle cx="300" cy="40" r="7"/><circle class="o" cx="238" cy="132" r="9"/><circle cx="352" cy="104" r="8"/>
+        <circle cx="318" cy="210" r="7"/><circle cx="262" cy="274" r="5"/><circle cx="196" cy="226" r="5"/>
+      </svg>
+      <div class="tq-plate" role="img" aria-label="Tawasul Contact Solutions"></div>
+      <div class="tq-score" aria-hidden="true">
+        <div class="tq-score-head"><span>Sample scorecard</span><span>Call, 4 min 12 s</span></div>
+        <div class="tq-score-body">
+          <div class="tq-ring">
+            <svg viewBox="0 0 80 80"><circle class="trk" cx="40" cy="40" r="34"/><circle class="val" cx="40" cy="40" r="34" pathLength="100"/></svg>
+            <b><span id="tq-count" data-count="94">94</span></b>
+          </div>
+          <ul class="tq-crit">
+            <li><span>Greeting</span><i style="--w:100%;--d:.7s"></i><em>100</em></li>
+            <li><span>Empathy</span><i style="--w:92%;--d:.85s"></i><em>92</em></li>
+            <li><span>Resolution</span><i style="--w:90%;--d:1s"></i><em>90</em></li>
+            <li><span>Closing</span><i style="--w:96%;--d:1.15s"></i><em>96</em></li>
+          </ul>
+        </div>
+        <div class="tq-wave" id="tq-wave"></div>
+      </div>
+      <div class="tq-copy">
+        <h1>Every call,<br>scored fairly.</h1>
+        <p>One workspace for audits, scorecards and coaching across your contact center team.</p>
+        <div class="tq-status">Tawasul Contact Solutions</div>
+      </div>
+    </section>
+    <section class="tq-main">
+      <div class="tq-form-wrap">
+        <p class="tq-hello">Welcome back</p>
+        <h2 id="tq-title">Sign in</h2>
+        <p class="tq-sub">Use your Tawasul work email to open the QA workspace.</p>
+        <form id="tq-form" novalidate>
+          <div class="tq-field">
+            <label for="tq-email">Work email</label>
+            <input id="tq-email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="name@tawasul-eg.com">
+          </div>
+          <div class="tq-field">
+            <label for="tq-pass">Password</label>
+            <div class="tq-pw">
+              <input id="tq-pass" type="password" autocomplete="current-password" placeholder="Enter your password">
+              <button type="button" class="tq-eye" id="tq-eye" aria-controls="tq-pass" aria-pressed="false" aria-label="Show password">Show</button>
+            </div>
+          </div>
+          <label class="tq-check"><input type="checkbox" id="tq-remember"><span></span>Keep me signed in on this device</label>
+          <p class="tq-error" id="tq-error" role="alert" hidden></p>
+          <button class="tq-submit" id="tq-submit" type="submit"><span class="lbl">Sign in</span></button>
+        </form>
+        <p class="tq-help">No access yet? Ask your QA lead to add your email.</p>
+        <div class="tq-foot">Tawasul-QA Hub</div>
+      </div>
+    </section>
+  </div>
+</div>
+<div id="app"></div>
+<script>
 const $=s=>document.querySelector(s),app=$('#app'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const opt=a=>a.map(x=>`<option>${esc(x)}</option>`).join(''),sel=(id,a)=>`<select id="${id}">${opt(a)}</select>`,inp=(id,p,t='text')=>`<input id="${id}" type="${t}" placeholder="${p}">`,val=id=>$('#'+id).value;
 const DEPTS=['E-commerce','Concierge'],TITLES=['Agent','Team Leader','Quality Supervisor','Quality Team Lead','Supervisor','Manager'];
@@ -48,24 +112,35 @@ const CO=`1.1|Opening & Brand ID|10
 7.1|Final Recap & Branded Closing|10`.split('\n').map(l=>l.split('|'));
 let S,tab='audit',dept='E-commerce';
 async function api(action,data){const r=await fetch('/api/departments',action?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,data,...(action==='login'?data:{})})}:{}),j=await r.json();if(!r.ok){if(r.status===401&&!action)return login();alert(j.error);throw j}return j}
-function login(){app.innerHTML=`<div class="c">${inp('em','Email','email')}${inp('pw','Password','password')}<button id="go">Sign in</button></div>`;$('#go').onclick=async()=>{await api('login',{email:val('em'),password:val('pw')});load()}}
-async function load(){const j=await api();if(j){S=j;draw()}}
+const ICON=["<svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"><\/rect><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"><\/rect><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"><\/rect><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"><\/rect><\/svg>", "<svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 3h8l4 4v14H6z\"><\/path><path d=\"M14 3v5h5M9 13h6M9 17h6\"><\/path><\/svg>", "<svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 5h6M9 9h6M9 13h3\"><\/path><path d=\"M5 3h14v18H5z\"><\/path><path d=\"m14.5 17 1.5 1.5 3-3\"><\/path><\/svg>", "<svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"><\/circle><circle cx=\"12\" cy=\"12\" r=\"5\"><\/circle><circle cx=\"12\" cy=\"12\" r=\"1\"><\/circle><\/svg>", "<svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"3\"><\/circle><path d=\"M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3A1.7 1.7 0 0 0 14 21v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z\"><\/path><\/svg>", "<svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m12 3 1.2 3.8L17 8l-3.8 1.2L12 13l-1.2-3.8L7 8l3.8-1.2L12 3ZM5 14l.8 2.2L8 17l-2.2.8L5 20l-.8-2.2L2 17l2.2-.8L5 14Z\"><\/path><\/svg>", "<svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"><\/path><circle cx=\"9\" cy=\"7\" r=\"4\"><\/circle><path d=\"M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8\"><\/path><\/svg>", "<svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"><\/path><\/svg>", "<svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"><\/circle><path d=\"M9.8 9a2.4 2.4 0 1 1 3 2.3c-.8.3-.8 1-.8 1.7M12 17h.01\"><\/path><\/svg>", "<svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 16V4m0 0 4 4m-4-4L8 8M4 20h16\"><\/path><\/svg>", "<svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v12m0 0 4-4m-4 4-4-4M4 19h16\"><\/path><\/svg>"];
+function login(){document.documentElement.classList.add('tq-locked');app.innerHTML=''}
+$('#tq-form').onsubmit=async e=>{e.preventDefault();const er=$('#tq-error');er.hidden=true;try{const r=await fetch('/api/departments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'login',email:val('tq-email'),password:val('tq-pass')})});if(!r.ok)throw Error((await r.json()).error);$('#tq-pass').value='';await load()}catch(x){er.textContent=x.message;er.hidden=false}};
+$('#tq-eye').onclick=()=>{const p=$('#tq-pass');p.type=p.type==='password'?'text':'password'};
+async function load(){const j=await api();if(j){S=j;document.documentElement.classList.remove('tq-locked');draw()}}
 async function send(a,d){S=await api(a,d);draw()}
-function draw(){const tabs=['audit','history',...(S.me.admin?['admin']:[])];app.innerHTML=`<p>${esc(S.me.email)} · <a href="Quality-Qgo.html">Sales audit</a></p>${tabs.map(t=>`<button data-t="${t}">${t}</button>`).join('')}<button id="out">Sign out</button><div id="v"></div>`;app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});$('#out').onclick=async()=>{await api('logout');login()};({audit,history:showHistory,admin})[tab]()}
-function audit(){const v=$('#v');if(!S.me.canAudit){v.innerHTML='<p>This account is view only.</p>';return}const ec=dept==='E-commerce',people=S.staff.filter(p=>p.dept===dept),names=t=>people.filter(p=>p.title===t).map(p=>p.name);
-v.innerHTML=`<div class="c">Department ${sel('dp',DEPTS)} ${ec?'Channel '+sel('mode',['Call','WhatsApp','Email']):'Service '+sel('mode',['Limousine','Visa','Both'])}<br>Agent ${sel('agent',names('Agent'))} Leader ${sel('lead',names('Team Leader'))} Brand ${sel('brand',ec?['YabeelaSafra','NBK Miles','NBK KWT','ABK','Qgo']:['NBK','ABK','Concierge'])}<br>${inp('ref','Reference ID / chat link')}${inp('note','Comments and evidence')}</div><div id="items" class="c"></div><div id="afs" class="c"></div><div id="score"></div><button id="save">Save audit</button>`;
-$('#dp').value=dept;$('#dp').onchange=e=>{dept=e.target.value;audit()};
+const NAMES={audit:'New audit',history:'Evaluations',admin:'Team'};
+function draw(){const tabs=['audit','history',...(S.me.admin?['admin']:[])];app.innerHTML=`<div class="app-shell"><aside class="sidebar"><div class="brand tq-brand"><span class="tq-logo" role="img" aria-label="Tawasul Contact Solutions"></span><span><b>Tawasul-QA Hub</b><small>Quality assurance</small></span></div><nav class="side-nav"><span class="nav-label">Analytics</span>${tabs.map((t,i)=>`<button data-t="${t}" class="${t===tab?'active':''}">${ICON[[1,2,6][i]]}<span>${NAMES[t]}</span></button>`).join('')}<span class="nav-label nav-space">Workspace</span><a href="Quality-Qgo.html">Sales workspace</a><button id="out"><span>Sign out</span></button></nav><div class="sidebar-profile"><span class="avatar">QA</span><span><b>${esc(S.me.role)}</b><small>${esc(S.me.email)}</small></span></div></aside><main class="main analytics-main"><header class="topbar"><div><div class="eyebrow">QUALITY INTELLIGENCE / ${NAMES[tab].toUpperCase()}</div><h1>${NAMES[tab]}</h1><p>E-commerce and Concierge departments</p></div></header><section class="data-page analytics-page audit-page" id="v"></section></main></div>`;app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});$('#out').onclick=async()=>{await api('logout');login()};({audit,history:showHistory,admin})[tab]()}
+const head=(k,h,p,extra='')=>`<div class="data-page-head"><div><span class="section-kicker">${k}</span><h2>${h}</h2><p>${p}</p></div>${extra}</div>`;
+const fld=(t,c)=>`<label>${t}${c}</label>`;
+const PILLAR={'1':'Greeting','3':'Probing','4':'Process','5':'Issue Resolution','6':'Positive Language','7':'Professionalism','8':'Handling Time','9':'Concentration','13':'Closing'};
+const CGROUP={'1':'Opening & Policy','2':'Opening & Policy','3':'Recap & Execution','4':'Recap & Execution','5':'Responsiveness','6':'Tone & Closing','7':'Tone & Closing'};
+function audit(){const v=$('#v');if(!S.me.canAudit){v.innerHTML='<div class="panel">This account is view only.</div>';return}const ec=dept==='E-commerce',names=t=>S.staff.filter(p=>p.dept===dept&&p.title===t).map(p=>p.name);
+v.innerHTML=head('NEW QUALITY AUDIT','Add an audit',ec?'E-commerce Quality Scorecard v2.2':'Concierge QA Scorecard 2026 v4','<div class="audit-live"><span>Live score</span><strong id="score">—</strong><small id="band"></small></div>')+`<div class="audit-form panel">${fld('Department',sel('dp',DEPTS))}${fld(ec?'Channel':'Service',sel('mode',ec?['Call','WhatsApp','Email']:['Limousine','Visa','Both']))}${fld('Agent',sel('agent',names('Agent')))}${fld('Team leader',sel('lead',names('Team Leader')))}${fld('Brand',sel('brand',ec?['YabeelaSafra','NBK Miles','NBK KWT','ABK','Qgo']:['NBK','ABK','Concierge']))}${fld('Reference ID / chat link',inp('ref','Required'))}${fld('Comments and evidence',inp('note','Optional'))}</div><div class="audit-criteria panel" id="items"></div><div class="panel" id="afs"></div><button class="button button-primary" id="save">Save audit</button>`;
+$('#dp').value=dept;$('#dp').onchange=e=>{dept=e.target.value;audit()};let cur;
+const calc=()=>{let got=0,max=0;const ratings={},fail=[...v.querySelectorAll('#afs input:checked')].map(x=>x.value);v.querySelectorAll('.criterion-line').forEach(l=>{const c=l.dataset.c,p=+l.dataset.p,r=l.querySelector('.seg .on')?.textContent||'';if(r)ratings[c]=r;if(!ec&&r==='N/A')return;max+=p;got+=r==='Partial'?p/2:['Met','Yes','N/A'].includes(r)?p:0;if(!ec&&r==='No'&&c[0]==='4')fail.push(c)});const total=v.querySelectorAll('.criterion-line').length,done=Object.keys(ratings).length,complete=done===total,score=fail.length?0:Math.round(got/max*1000)/10;
+const band=fail.length?'Auto Fail':ec?(score>=85?'Excellent':score>=80?'Target met':'Below target'):(score>=90?'Pass - Exceeds':score>=80?'Pass - Meets':'Fail - Coaching');$('#score').textContent=complete||fail.length?score+'%':'—';$('#band').textContent=complete||fail.length?band:done+'/'+total+' answered';return{score,band,fail,ratings,complete}};
 const items=()=>{const m=val('mode'),ci={Call:2,WhatsApp:3,Email:4}[m];
-$('#items').innerHTML=(ec?E.filter(x=>+x[ci]).map(x=>[x[0],x[1],+x[ci],m==='Email'&&['4.1','4.2','4.3'].includes(x[0])?['N/A']:['Met','Not met','N/A']]):CO.map(x=>{const off=(m==='Visa'&&['4.1','4.2'].includes(x[0]))||(m==='Limousine'&&x[0]==='4.3');return[x[0],x[1],+x[2],off?['N/A']:['4.1','4.3'].includes(x[0])?['Yes','No','N/A']:['1.1','3.1','5.1','5.2','6.1','7.1'].includes(x[0])?['Yes','Partial','No']:['Yes','Partial','No','N/A']]})).map(([c,n,p,o])=>`<div class="r"><span>${c} ${n} (${p})</span><select data-c="${c}" data-p="${p}">${opt(o)}</select></div>`).join('');
-$('#afs').innerHTML='<b>Auto Fail</b><br>'+(ec?AF:['Manual auto-fail']).map((t,i)=>`<label><input type="checkbox" value="${ec?'AF-'+String(i+1).padStart(2,'0'):'Manual'}"> ${t}</label><br>`).join('');calc()};
-const calc=()=>{let got=0,max=0,fail=[...v.querySelectorAll('#afs input:checked')].map(x=>x.value);const ratings={};v.querySelectorAll('[data-c]').forEach(s=>{const r=s.value,p=+s.dataset.p,c=s.dataset.c;ratings[c]=r;if(!ec&&r==='N/A')return;max+=p;got+=r==='Partial'?p/2:['Met','Yes','N/A'].includes(r)?p:0;if(!ec&&r==='No'&&c[0]==='4')fail.push(c)});const score=fail.length?0:Math.round(got/max*1000)/10;
-const band=fail.length?'Auto Fail':ec?(score>=85?'Excellent':score>=80?'Target met':'Below target'):(score>=90?'Pass - Exceeds':score>=80?'Pass - Meets':'Fail - Coaching');$('#score').textContent=score+'% · '+band;return{score,band,fail,ratings}};
-$('#mode').onchange=items;v.oninput=e=>{if(e.target.closest('#items,#afs'))calc()};items();
-$('#save').onclick=async()=>{await send('save-audit',{dept,mode:val('mode'),agent:val('agent'),leader:val('lead'),brand:val('brand'),ref:val('ref'),note:val('note'),...calc()});alert('Saved')}}
-function showHistory(){$('#v').innerHTML=S.audits.sort((a,b)=>b.at.localeCompare(a.at)).map(a=>`<div class="c"><b>${esc(a.score)}% ${esc(a.band)}</b> · ${esc(a.dept)} · ${esc(a.mode)}<br>${esc(a.agent)} · ${esc(a.ref)} · ${esc(a.at.slice(0,10))} · by ${esc(a.by)}<br>${esc(a.note)}</div>`).join('')||'<p>No audits yet.</p>'}
-function admin(){const row=(t,k,id)=>`<div class="r"><span>${esc(t)}</span><button data-del="${k}" data-id="${esc(id)}">Delete</button></div>`;
-$('#v').innerHTML=`<div class="c"><b>Add agent / leader</b><br>${inp('sn','Name')}${sel('sd',DEPTS)}${sel('st',TITLES)}<button id="as">Add</button>${S.staff.map(p=>row(`${p.name} · ${p.dept} · ${p.title}`,'staff',p.id)).join('')}</div><div class="c"><b>Create or reset user</b><br>${inp('ue','Email','email')}${inp('up','Password (10+)','password')}${sel('ur',TITLES.slice(1))}<label><input type="checkbox" id="uc" checked> can audit</label><button id="au">Save</button>${S.users.map(u=>row(`${u.email} · ${u.role}${u.canAudit?' · auditor':''}`,'user',u.email)).join('')}</div>`;
-$('#as').onclick=()=>send('save-staff',{name:val('sn'),dept:val('sd'),title:val('st')});$('#au').onclick=()=>send('save-user',{email:val('ue'),password:val('up'),role:val('ur'),canAudit:$('#uc').checked});
-document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>send('delete-'+b.dataset.del,{id:b.dataset.id,email:b.dataset.id}))}
+const rows=ec?E.filter(x=>+x[ci]).map(x=>[x[0],x[1],+x[ci],m==='Email'&&['4.1','4.2','4.3'].includes(x[0])?['N/A']:['Met','Not met','N/A'],PILLAR[x[0].split('.')[0]]]):CO.map(x=>{const off=(m==='Visa'&&['4.1','4.2'].includes(x[0]))||(m==='Limousine'&&x[0]==='4.3');return[x[0],x[1],+x[2],off?['N/A']:['4.1','4.3'].includes(x[0])?['Yes','No','N/A']:['1.1','3.1','5.1','5.2','6.1','7.1'].includes(x[0])?['Yes','Partial','No']:['Yes','Partial','No','N/A'],CGROUP[x[0][0]]]});
+const groups=[...new Set(rows.map(r=>r[4]))];cur=groups[0];
+$('#items').innerHTML=`<div class="criteria-tools"><b>Criteria</b></div><div class="qg-tabs">${groups.map((g,i)=>`<button type="button" class="qg-tab ${i?'':'on'}" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>`+rows.map(([c,n,p,o,g])=>`<div class="criterion-line qg-panel" data-g="${esc(g)}" data-c="${c}" data-p="${p}" ${g===cur?'':'hidden'}><span class="criterion-number">${c}</span><p><b>${esc(n)}<em class="chip">${p} pts</em></b></p><div class="seg">${o.map(r=>`<button type="button" class="${o.length===1?'on ':''}${['Met','Yes'].includes(r)?'v-yes':r==='N/A'?'v-na':'v-no'}">${r}</button>`).join('')}</div></div>`).join('');
+$('#afs').innerHTML='<b>Auto Fail</b>'+(ec?AF:['Manual auto-fail']).map((t,i)=>`<div><input type="checkbox" value="${ec?'AF-'+String(i+1).padStart(2,'0'):'Manual'}"> ${t}</div>`).join('');calc()};
+$('#mode').onchange=items;$('#afs').onchange=calc;$('#items').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){v.querySelectorAll('.qg-tab').forEach(t=>t.classList.toggle('on',t===b));v.querySelectorAll('.qg-panel').forEach(l=>l.hidden=l.dataset.g!==b.dataset.g)}else{[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));calc()}};items();
+$('#save').onclick=async()=>{const r=calc();if(!r.complete)return alert('Answer every criterion first.');const{complete,...res}=r;await send('save-audit',{dept,mode:val('mode'),agent:val('agent'),leader:val('lead'),brand:val('brand'),ref:val('ref'),note:val('note'),...res});alert('Saved')}}
+function showHistory(){$('#v').innerHTML=head('EVALUATIONS','Saved audits',S.audits.length+' audits')+'<div class="panel">'+(S.audits.sort((a,b)=>b.at.localeCompare(a.at)).map(a=>`<div class="dp-row"><span><b>${esc(a.agent)}</b> · ${esc(a.dept)} · ${esc(a.mode)}<br>${esc(a.ref)} · ${esc(a.at.slice(0,10))} · ${esc(a.by)}<br>${esc(a.note)}</span><b>${esc(a.score)}% ${esc(a.band)}</b></div>`).join('')||'No audits yet.')+'</div>'}
+function admin(){const row=(t,k,id)=>`<div class="dp-row"><span>${esc(t)}</span><button class="button button-secondary" data-del="${k}" data-id="${esc(id)}">Delete</button></div>`;
+$('#v').innerHTML=head('ADMIN','Team and users','Agents, team leaders and sign-in accounts')+`<div class="audit-form panel">${fld('Name',inp('sn','Full name'))}${fld('Department',sel('sd',DEPTS))}${fld('Job title',sel('st',TITLES))}<button class="button button-primary" id="as">Add person</button></div><div class="panel">${S.staff.map(p=>row(`${p.name} · ${p.dept} · ${p.title}`,'staff',p.id)).join('')}</div><div class="audit-form panel">${fld('Email',inp('ue','name@tawasul-eg.com','email'))}${fld('Password (10+)',inp('up','Password','password'))}${fld('Role',sel('ur',TITLES.slice(1)))}${fld('Can audit',sel('uc',['Yes','No']))}<button class="button button-primary" id="au">Create or reset user</button></div><div class="panel">${S.users.map(u=>row(`${u.email} · ${u.role}${u.canAudit?' · auditor':''}`,'user',u.email)).join('')||'No added users yet.'}</div>`;
+$('#as').onclick=()=>send('save-staff',{name:val('sn'),dept:val('sd'),title:val('st')});$('#au').onclick=()=>send('save-user',{email:val('ue'),password:val('up'),role:val('ur'),canAudit:val('uc')==='Yes'});
+document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>confirm('Delete?')&&send('delete-'+b.dataset.del,{id:b.dataset.id,email:b.dataset.id}))}
+$("#tq-wave").innerHTML=Array.from({length:60},(_,i)=>`<span style="--h:${20+70*Math.abs(Math.sin(i*1.7))}%;--i:${i}"></span>`).join("");
 load();
 </script></body></html>

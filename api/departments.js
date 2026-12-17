@@ -25,6 +25,20 @@ async function session(req) {
   return d.exp > Date.now() ? find(d.email) : null;
 }
 
+const SEED = {
+  Concierge: ['Mariam Kamel','Aya Abdelwahab','John Gerges','Mohammed Deeb','Hend Abdelmaged','Karim Ahmed'],
+  'E-commerce': ['Mohammed Elaraby','Ali Adel','Yehia Zakareya','Omar Abdelaty','Michael Ibrahim','Abdallah Khaled'],
+};
+async function seed() {
+  if (await redis(['GET', K('seeded:v1')])) return;
+  for (const [dept, names] of Object.entries(SEED))
+    for (const name of names) {
+      const id = `${dept}:${name}`;
+      await put('staff', id, { id, name, dept, title: 'Agent' });
+    }
+  await redis(['SET', K('seeded:v1'), '1']);
+}
+
 export default async function handler(req, res) {
   if (!configReady()) return json(res, 503, { error: 'Storage is not configured.' });
   if (!safeOrigin(req)) return json(res, 403, { error: 'Rejected.' });
@@ -75,6 +89,7 @@ export default async function handler(req, res) {
         else return json(res, 400, { error: 'Unknown action.' });
       }
     }
+    await seed();
     return json(res, 200, {
       me: { email: me.email, role: me.role, canAudit: me.canAudit, admin },
       staff: await all('staff'), audits: await all('audits'),
