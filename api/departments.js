@@ -43,6 +43,17 @@ async function seed() {
   await redis(['SET', K('seeded:v2'), '1']);
 }
 
+const LEADERS = ['Karim Alaadine', 'Mahmoud Elbanna'];
+async function seedLeaders() {
+  if (await redis(['GET', K('seeded:leaders:v1')])) return;
+  for (const dept of ['Sales', 'E-commerce', 'Concierge'])
+    for (const name of LEADERS) {
+      const id = `${dept}:leader:${name}`;
+      await put('staff', id, { id, name, dept, title: 'Team Leader' });
+    }
+  await redis(['SET', K('seeded:leaders:v1'), '1']);
+}
+
 export default async function handler(req, res) {
   if (!configReady()) return json(res, 503, { error: 'Storage is not configured.' });
   if (!safeOrigin(req)) return json(res, 403, { error: 'Rejected.' });
@@ -101,6 +112,7 @@ export default async function handler(req, res) {
       }
     }
     await seed();
+    await seedLeaders();
     return json(res, 200, {
       me: { email: me.email, role: me.role, canAudit: me.canAudit, admin },
       staff: await all('staff'), audits: await all('audits'),
