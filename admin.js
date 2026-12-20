@@ -1,5 +1,6 @@
 (function () {
   var ADMIN = 'm.elbanna@tawasul-eg.com';
+  window.QA_MANAGERS = [ADMIN, 'k.alaadine@tawasul-eg.com'];
   var CFG = window.QA_CONFIG || { url: 'https://itcqzqopurxhbxfnppra.supabase.co', key: 'sb_publishable_61ALXJsxW3-bYwESltkmpA_QG4_Mmxu' };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function rpc(name, body) {
@@ -50,13 +51,13 @@
     var u = window.tqUser && window.tqUser.email;
     if (!u) return;
     if (loadedFor !== u) { loadedFor = u; api().then(apply).catch(function () {}); }
-    if (u === ADMIN && !btn) {
+    if (window.QA_MANAGERS.indexOf(u) >= 0 && !btn) {
       box = document.createElement('div'); box.style.cssText = 'display:none;position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.45);align-items:center;justify-content:center';
       btn = document.createElement('button'); btn.textContent = 'Manage team & users'; btn.className = 'button button-primary'; btn.style.cssText = 'position:fixed;right:16px;bottom:64px;z-index:99999';
       btn.onclick = function () { api().then(function (j) { apply(j); box.style.display = 'flex'; panel(j); }).catch(function (e) { alert(e.message); }); };
       document.body.appendChild(box); document.body.appendChild(btn);
     }
-    if (btn) btn.style.display = u === ADMIN ? '' : 'none';
+    if (btn) btn.style.display = window.QA_MANAGERS.indexOf(u) >= 0 ? '' : 'none';
   }
   setInterval(tick, 1200);
 })();

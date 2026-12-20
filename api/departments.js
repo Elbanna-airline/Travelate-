@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { currentUser, USERS, SALT, json, redis, sign, b64, requestBody, safeOrigin, configReady } from './qa-hub.js';
 
 const ADMIN = 'm.elbanna@tawasul-eg.com';
+const MANAGERS = [ADMIN, 'k.alaadine@tawasul-eg.com'];
 const C = 'qa_dept_session';
 const K = n => `tawasul:dept:${n}`;
 const same = (x, y) => x.length === y.length && crypto.timingSafeEqual(Buffer.from(x), Buffer.from(y));
@@ -18,14 +19,19 @@ async function find(email) {
   return raw ? JSON.parse(raw) : null;
 }
 async function session(req) {
-  const t = (req.headers.cookie || '').split(';').map(x => x.trim()).find(x => x.startsWith(C + '='))?.slice(C.length + 1);
+  const jar = (req.headers.cookie || '').split(';').map(x => x.trim());
+  const t = jar.find(x => x.startsWith(C + '='))?.slice(C.length + 1);
   const [p, s] = (t || '').split('.');
-  if (!p || !s || !same(s, sign('dept.' + p))) {
-    const hub = await currentUser(req);
-    return hub ? find(hub.email) : null;
+  let own = null;
+  if (p && s && same(s, sign('dept.' + p))) {
+    try {
+      const d = JSON.parse(Buffer.from(p, 'base64url'));
+      if (d.exp > Date.now()) own = await find(d.email);
+    } catch {}
   }
-  const d = JSON.parse(Buffer.from(p, 'base64url'));
-  return d.exp > Date.now() ? find(d.email) : null;
+  const hub = await currentUser(req);
+  const viaHub = hub ? await find(hub.email) : null;
+  return [own, viaHub].find(u => u && MANAGERS.includes(u.email)) || own || viaHub;
 }
 
 const SEED = {
@@ -79,7 +85,7 @@ export default async function handler(req, res) {
     }
     const me = await session(req);
     if (!me) return json(res, 401, { error: 'Please sign in.' });
-    const admin = me.email === ADMIN;
+    const admin = MANAGERS.includes(me.email);
     if (req.method === 'POST') {
       const d = b.data || {};
       if (b.action === 'delete-audit') {
@@ -105,9 +111,13 @@ export default async function handler(req, res) {
           const email = String(d.email || '').trim().toLowerCase();
           if (!email.includes('@') || String(d.password || '').length < 10) return json(res, 400, { error: 'Valid email and a password of 10+ characters are required.' });
           if (USERS.some(u => u.email === email)) return json(res, 400, { error: 'This is a built-in account.' });
+          if (MANAGERS.includes(email) && me.email !== ADMIN) return json(res, 403, { error: 'Only the main admin can change this account.' });
           const salt = crypto.randomBytes(16).toString('hex');
           await put('users', email, { email, role: d.role, canAudit: !!d.canAudit, salt, hash: hash(d.password, salt) });
-        } else if (b.action === 'delete-user') await redis(['HDEL', K('users'), String(d.email)]);
+        } else if (b.action === 'delete-user') {
+          if (MANAGERS.includes(String(d.email)) && me.email !== ADMIN) return json(res, 403, { error: 'Only the main admin can change this account.' });
+          await redis(['HDEL', K('users'), String(d.email)]);
+        }
         else return json(res, 400, { error: 'Unknown action.' });
       }
     }
