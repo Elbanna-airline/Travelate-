@@ -58,7 +58,7 @@ function issueCookie(user, req) {
   return `${COOKIE}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=604800${secure}`;
 }
 
-function currentUser(req) {
+async function currentUser(req) {
   const raw = req.headers.cookie || '';
   const token = raw.split(';').map(x => x.trim()).find(x => x.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1);
   if (!token) return null;
@@ -70,7 +70,12 @@ function currentUser(req) {
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
   try {
     const session = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
-    return session.exp > Date.now() ? USERS.find(user => user.email === session.email) || null : null;
+    if (session.exp <= Date.now()) return null;
+    const known = USERS.find(user => user.email === session.email);
+    if (known) return known;
+    const raw = await redis(['HGET', 'tawasul:dept:users', String(session.email)]);
+    const row = raw ? JSON.parse(raw) : null;
+    return row ? { email: row.email, role: row.role, canEdit: !!row.canAudit } : null;
   } catch { return null; }
 }
 
@@ -126,16 +131,28 @@ export default async function handler(req, res) {
 
   if (req.method === 'POST' && body.action === 'login') {
     const email = emailFromBody(body.email);
-    const user = USERS.find(item => item.email === email);
-    const supplied = crypto.createHash('sha256').update(`${SALT}${email}|${String(body.password || '')}`).digest('hex');
-    const a = Buffer.from(supplied);
-    const b = Buffer.from(user?.hash || '0'.repeat(64));
-    if (!user || a.length !== b.length || !crypto.timingSafeEqual(a, b)) return json(res, 401, { error: 'Email or password is incorrect.' });
+    let user = USERS.find(item => item.email === email);
+    const pw = String(body.password || '');
+    const supplied = crypto.createHash('sha256').update(`${SALT}${email}|${pw}`).digest('hex');
+    let ok = false;
+    if (user) {
+      const a = Buffer.from(supplied), b = Buffer.from(user.hash);
+      ok = a.length === b.length && crypto.timingSafeEqual(a, b);
+    } else {
+      const raw = await redis(['HGET', 'tawasul:dept:users', email]);
+      const row = raw ? JSON.parse(raw) : null;
+      if (row) {
+        const x = Buffer.from(crypto.scryptSync(pw, row.salt, 32).toString('hex')), y = Buffer.from(row.hash);
+        ok = x.length === y.length && crypto.timingSafeEqual(x, y);
+        if (ok) user = { email: row.email, role: row.role, canEdit: !!row.canAudit };
+      }
+    }
+    if (!ok) return json(res, 401, { error: 'Email or password is incorrect.' });
     res.setHeader('Set-Cookie', issueCookie(user, req));
     return json(res, 200, { user: { email: user.email, role: user.role, canEdit: user.canEdit, canEditScorecard: user.email === WEEK_DELETE_EMAIL, canDeleteWeek: user.email === WEEK_DELETE_EMAIL } });
   }
 
-  const user = currentUser(req);
+  const user = await currentUser(req);
   if (!user) return json(res, 401, { error: 'Please sign in again to the shared audit service.' });
   if (req.method === 'GET') {
     try { return json(res, 200, await readState()); }
@@ -206,4 +223,4 @@ export default async function handler(req, res) {
   }
 }
 
-export { USERS, SALT, json, redis, sign, b64, requestBody, safeOrigin, configReady };
+export { currentUser, USERS, SALT, json, redis, sign, b64, requestBody, safeOrigin, configReady };

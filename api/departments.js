@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { USERS, SALT, json, redis, sign, b64, requestBody, safeOrigin, configReady } from './qa-hub.js';
+import { currentUser, USERS, SALT, json, redis, sign, b64, requestBody, safeOrigin, configReady } from './qa-hub.js';
 
 const ADMIN = 'm.elbanna@tawasul-eg.com';
 const C = 'qa_dept_session';
@@ -20,23 +20,27 @@ async function find(email) {
 async function session(req) {
   const t = (req.headers.cookie || '').split(';').map(x => x.trim()).find(x => x.startsWith(C + '='))?.slice(C.length + 1);
   const [p, s] = (t || '').split('.');
-  if (!p || !s || !same(s, sign('dept.' + p))) return null;
+  if (!p || !s || !same(s, sign('dept.' + p))) {
+    const hub = await currentUser(req);
+    return hub ? find(hub.email) : null;
+  }
   const d = JSON.parse(Buffer.from(p, 'base64url'));
   return d.exp > Date.now() ? find(d.email) : null;
 }
 
 const SEED = {
+  Sales: ['Esraa Essam','Mennat-Allah Assem','Khloud Waleed','Catreen Ayad','Haidy Taha','Ahmed Mohamed','Karim Ahmed','Hadi Abdellatif','Saeed Ashraf','Ziad Farid'],
   Concierge: ['Mariam Kamel','Aya Abdelwahab','John Gerges','Mohammed Deeb','Hend Abdelmaged','Karim Ahmed'],
   'E-commerce': ['Mohammed Elaraby','Ali Adel','Yehia Zakareya','Omar Abdelaty','Michael Ibrahim','Abdallah Khaled'],
 };
 async function seed() {
-  if (await redis(['GET', K('seeded:v1')])) return;
+  if (await redis(['GET', K('seeded:v2')])) return;
   for (const [dept, names] of Object.entries(SEED))
     for (const name of names) {
       const id = `${dept}:${name}`;
       await put('staff', id, { id, name, dept, title: 'Agent' });
     }
-  await redis(['SET', K('seeded:v1'), '1']);
+  await redis(['SET', K('seeded:v2'), '1']);
 }
 
 export default async function handler(req, res) {
@@ -67,7 +71,13 @@ export default async function handler(req, res) {
     const admin = me.email === ADMIN;
     if (req.method === 'POST') {
       const d = b.data || {};
-      if (b.action === 'save-audit') {
+      if (b.action === 'delete-audit') {
+        const raw = await redis(['HGET', K('audits'), String(d.id)]);
+        const au = raw ? JSON.parse(raw) : null;
+        if (!au) return json(res, 404, { error: 'Audit not found.' });
+        if (!admin && au.by !== me.email) return json(res, 403, { error: 'You can delete only audits you created.' });
+        await redis(['HDEL', K('audits'), String(d.id)]);
+      } else if (b.action === 'save-audit') {
         if (!me.canAudit) return json(res, 403, { error: 'This account cannot audit.' });
         if (!d.agent || !d.ref || !['E-commerce', 'Concierge'].includes(d.dept)) return json(res, 400, { error: 'Agent and reference are required.' });
         const id = crypto.randomUUID();
@@ -75,6 +85,7 @@ export default async function handler(req, res) {
       } else {
         if (!admin) return json(res, 403, { error: 'Admin only.' });
         if (b.action === 'save-staff') {
+          if (!['Sales', 'E-commerce', 'Concierge'].includes(d.dept)) return json(res, 400, { error: 'Unknown department.' });
           if (!String(d.name || '').trim()) return json(res, 400, { error: 'Name is required.' });
           const id = d.id || crypto.randomUUID();
           await put('staff', id, { id, name: String(d.name).trim(), dept: d.dept, title: d.title });
