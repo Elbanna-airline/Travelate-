@@ -99,6 +99,13 @@ export default async function handler(req, res) {
         if (!d.agent || !d.ref || !['E-commerce', 'Concierge'].includes(d.dept)) return json(res, 400, { error: 'Agent and reference are required.' });
         const id = crypto.randomUUID();
         await put('audits', id, { ...d, id, by: me.email, at: new Date().toISOString() });
+      } else if (b.action === 'update-audit') {
+        const raw = await redis(['HGET', K('audits'), String(d.id)]);
+        const au = raw ? JSON.parse(raw) : null;
+        if (!au) return json(res, 404, { error: 'Audit not found.' });
+        if (!me.canAudit || (!admin && au.by !== me.email)) return json(res, 403, { error: 'You can edit only audits you created.' });
+        if (!d.agent || !d.ref) return json(res, 400, { error: 'Agent and reference are required.' });
+        await put('audits', au.id, { ...au, ...d, id: au.id, dept: au.dept, by: au.by, at: au.at, editedBy: me.email, editedAt: new Date().toISOString() });
       } else {
         if (!admin) return json(res, 403, { error: 'Admin only.' });
         if (b.action === 'save-staff') {
