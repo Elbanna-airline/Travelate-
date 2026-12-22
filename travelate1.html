@@ -702,8 +702,12 @@ select option{background:var(--surface2);color:var(--white);}
       </div>
     </div>
 
-    <div class="section-label">الوزن</div>
+    <div class="section-label">وزن الأمتعة بالذهاب</div>
     <input id="lccWeight" placeholder="مثال: 20 كجم" oninput="saveToStorage()">
+    <div id="lccWeightBackWrap">
+      <div class="section-label">وزن الأمتعة بالعودة</div>
+      <input id="lccWeightBack" placeholder="اتركه فارغًا = نفس وزن الذهاب" oninput="saveToStorage()">
+    </div>
   </div>
 
 
@@ -843,6 +847,7 @@ function setLccTripType(type){
   let multiBlock=document.getElementById("lccMultiCityBlock");
   if(returnBlock) returnBlock.style.display=type==="roundtrip"?"":"none";
   if(multiBlock) multiBlock.style.display=type==="multicity"?"":"none";
+  document.getElementById("lccWeightBackWrap").style.display=type==="oneway"?"none":"";
   saveToStorage();
 }
 
@@ -972,6 +977,7 @@ function saveToStorage(){
       lccBackDate:document.getElementById("lccBackDate")?.value||"",
       lccBackTime:document.getElementById("lccBackTime")?.value||"",
       lccWeight:document.getElementById("lccWeight")?.value||"",
+      lccWeightBack:document.getElementById("lccWeightBack")?.value||"",
       lccExtraSegments:(typeof getLccExtraSegments==="function")?getLccExtraSegments():[],
       lccTripType:lccTripType
     };
@@ -1005,6 +1011,7 @@ function loadFromStorage(){
     if(data.lccBackDate) document.getElementById("lccBackDate").value=data.lccBackDate;
     if(data.lccBackTime) document.getElementById("lccBackTime").value=data.lccBackTime;
     if(data.lccWeight) document.getElementById("lccWeight").value=data.lccWeight;
+    if(data.lccWeightBack) document.getElementById("lccWeightBack").value=data.lccWeightBack;
     if(data.lccExtraSegments&&data.lccExtraSegments.length){
       data.lccExtraSegments.forEach(seg=>addLccSegment(seg));
     }
@@ -1427,6 +1434,7 @@ function getFlightState(){
     lccBackDate:document.getElementById("lccBackDate")?.value||"",
     lccBackTime:document.getElementById("lccBackTime")?.value||"",
     lccWeight:document.getElementById("lccWeight")?.value||"",
+    lccWeightBack:document.getElementById("lccWeightBack")?.value||"",
     lccExtraSegments:(typeof getLccExtraSegments==="function")?getLccExtraSegments():[],
     lccTripType:lccTripType,
     cabinClassGo:document.getElementById("cabinClassGo").value,
@@ -1454,6 +1462,7 @@ function setFlightState(s){
   if(document.getElementById("lccBackDate")) document.getElementById("lccBackDate").value=s.lccBackDate||"";
   if(document.getElementById("lccBackTime")) document.getElementById("lccBackTime").value=s.lccBackTime||"";
   if(document.getElementById("lccWeight")) document.getElementById("lccWeight").value=s.lccWeight||"";
+  if(document.getElementById("lccWeightBack")) document.getElementById("lccWeightBack").value=s.lccWeightBack||"";
   document.getElementById("lccExtraSegments").innerHTML="";
   if(s.lccExtraSegments&&s.lccExtraSegments.length){
     s.lccExtraSegments.forEach(seg=>addLccSegment(seg));
@@ -1475,7 +1484,7 @@ function resetFlight(){
   setTimeout(()=>autoResizeTextarea(ta),10);
   document.getElementById("lccToggle").checked=false;
   toggleLCC();
-  ["lccAirlineName","lccFrom","lccTo","lccGoDate","lccGoTime","lccBackFrom","lccBackTo","lccBackDate","lccBackTime","lccWeight"].forEach(id=>{
+  ["lccAirlineName","lccFrom","lccTo","lccGoDate","lccGoTime","lccBackFrom","lccBackTo","lccBackDate","lccBackTime","lccWeight","lccWeightBack"].forEach(id=>{
     if(document.getElementById(id)) document.getElementById(id).value="";
   });
   document.getElementById("lccExtraSegments").innerHTML="";
@@ -1973,6 +1982,7 @@ async function generate(){
       backDate:document.getElementById("lccBackDate").value.trim(),
       backTime:document.getElementById("lccBackTime").value.trim(),
       weight:document.getElementById("lccWeight").value.trim(),
+      weightBack:document.getElementById("lccWeightBack").value.trim(),
       extraSegments:getLccExtraSegments()
     };
     hasFlights=!!(lccData.airline||lccData.goDate||lccData.goTime||lccData.backDate||lccData.backTime||lccData.extraSegments.length);
@@ -2054,7 +2064,16 @@ async function generate(){
     let extraSegs=lccTripType==="multicity"?(lccData.extraSegments||[]):[];
     let isMultiCityLCC=extraSegs.length>0;
     let weightNum=(lccData.weight.match(/\d+/)||[])[0];
-    let weightLine=weightNum?`${weightNum} كجم حقيبة شحن + 7 كجم حقيبة يد بالطائرة${(isRoundTrip||isMultiCityLCC)?' (بالذهاب والعودة)':''} لكل مسافر`:'';
+    let hasReturn=isRoundTrip||isMultiCityLCC;
+    let backNum=hasReturn?(lccData.weightBack.match(/\d+/)||[])[0]:undefined;
+    const bagText=n=>`${n} كجم حقيبة شحن + 7 كجم حقيبة يد بالطائرة`;
+    let weightLines=[];
+    if(backNum&&backNum!==weightNum){
+      if(weightNum) weightLines.push(`أمتعة الذهاب: ${bagText(weightNum)} لكل مسافر`);
+      weightLines.push(`أمتعة العودة: ${bagText(backNum)} لكل مسافر`);
+    } else if(weightNum){
+      weightLines.push(`${bagText(weightNum)}${hasReturn?' (بالذهاب والعودة)':''} لكل مسافر`);
+    }
     // Ordered legs: first segment, then any extra multi-city segments, then the
     // return leg. The return leg supports open-jaw itineraries (e.g. fly into
     // Jeddah, return from Madinah) via its own optional from/to fields —
@@ -2088,7 +2107,7 @@ async function generate(){
       html+=leg.date?`<div class="item date-item">📅 تاريخ الرحلة: ${leg.date}</div>`:'';
       html+=leg.time?`<div class="item">موعد الإقلاع ${formatLCCTime(leg.time)}</div>`:'';
     });
-    html+=weightLine?`<div class="item">🧳 ${weightLine}</div>`:'';
+    html+=weightLines.map(t=>`<div class="item">🧳 ${t}</div>`).join('');
   } else if(hasFlights){
     trips.forEach((trip,idx)=>{
       let isGo=idx===0,bc=isGo?goB:backB,wt=isGo?goW:backW;
