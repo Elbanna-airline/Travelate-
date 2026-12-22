@@ -770,6 +770,12 @@ select option{background:var(--surface2);color:var(--white);}
     </div>
   </div>
   <div id="priceErr" style="color:var(--danger);font-size:12px;font-weight:700;min-height:14px;margin-top:3px;"></div>
+  <div id="extraPrices">
+    <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;cursor:pointer;margin-top:6px;"><input type="checkbox" id="childPriceOn" onchange="toggleExtraPrices();saveToStorage()" style="width:auto;margin:0;"> إضافة سعر الطفل</label>
+    <input id="childPrice" placeholder="سعر الطفل الواحد" oninput="validatePriceInput(this);saveToStorage()" style="display:none;">
+    <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;cursor:pointer;margin-top:6px;"><input type="checkbox" id="totalPriceOn" onchange="toggleExtraPrices();saveToStorage()" style="width:auto;margin:0;"> إضافة السعر الإجمالي لكل المسافرين</label>
+    <input id="totalPrice" placeholder="السعر الإجمالي" oninput="validatePriceInput(this);saveToStorage()" style="display:none;">
+  </div>
 
   <div class="buttons">
     <button class="btn btn-create" onclick="generate()"><i class="fa-solid fa-wand-magic-sparkles"></i> إنشاء العرض</button>
@@ -897,7 +903,31 @@ function getLccExtraSegments(){
 function toggleHotelOnly(){
   let on=document.getElementById("hotelOnlyToggle").checked;
   document.getElementById("flightSection").style.display=on?"none":"";
+  toggleExtraPrices();
   saveToStorage();
+}
+
+function toggleExtraPrices(){
+  let hotelOnly=document.getElementById("hotelOnlyToggle")?.checked||false;
+  document.getElementById("extraPrices").style.display=hotelOnly?"none":"";
+  ["childPrice","totalPrice"].forEach(id=>{
+    document.getElementById(id).style.display=document.getElementById(id+"On").checked?"":"none";
+  });
+}
+function getExtraPrices(){
+  let o={};
+  ["childPrice","totalPrice"].forEach(id=>{
+    o[id]=document.getElementById(id).value;
+    o[id+"On"]=document.getElementById(id+"On").checked;
+  });
+  return o;
+}
+function setExtraPrices(d){
+  ["childPrice","totalPrice"].forEach(id=>{
+    document.getElementById(id).value=d[id]||"";
+    document.getElementById(id+"On").checked=!!d[id+"On"];
+  });
+  toggleExtraPrices();
 }
 
 /* ============================================================
@@ -921,6 +951,7 @@ function saveToStorage(){
       dest:document.getElementById("dest").value,
       input:document.getElementById("input").value,
       price:document.getElementById("price").value,
+      ...getExtraPrices(),
       goBags:document.getElementById("goBags").value,
       goWeight:document.getElementById("goWeight").value,
       backBags:document.getElementById("backBags").value,
@@ -956,6 +987,7 @@ function loadFromStorage(){
     if(data.dest) document.getElementById("dest").value=data.dest;
     if(data.input) document.getElementById("input").value=data.input;
     if(data.price) document.getElementById("price").value=data.price;
+    setExtraPrices(data);
     if(data.goBags) document.getElementById("goBags").value=data.goBags;
     if(data.goWeight) document.getElementById("goWeight").value=data.goWeight;
     if(data.backBags) document.getElementById("backBags").value=data.backBags;
@@ -1328,7 +1360,7 @@ function getState(){
     });
     hotelData.push({hid,name:document.getElementById(`hotelName_${hid}`)?.value||"",city:document.getElementById(`hotelCity_${hid}`)?.value||"",address:document.getElementById(`hotelAddress_${hid}`)?.value||"",checkIn:document.getElementById(`hotelCheckIn_${hid}`)?.value||"",checkOut:document.getElementById(`hotelCheckOut_${hid}`)?.value||"",nightsText:document.getElementById(`nightsResult_${hid}`)?.dataset?.text||"",rooms:roomData});
   });
-  return{dest:document.getElementById("dest").value,input:document.getElementById("input").value,price:document.getElementById("price").value,goBags:document.getElementById("goBags").value,goWeight:document.getElementById("goWeight").value,backBags:document.getElementById("backBags").value,backWeight:document.getElementById("backWeight").value,cabinClassGo:document.getElementById("cabinClassGo").value,cabinClassBack:document.getElementById("cabinClassBack").value,currency:currentCurrencyCode,currencyName:currentCurrencyName,outHTML:document.getElementById("out").innerHTML,hotelCount,roomCounts:JSON.parse(JSON.stringify(roomCounts)),hotelData:JSON.parse(JSON.stringify(hotelData))};
+  return{dest:document.getElementById("dest").value,input:document.getElementById("input").value,price:document.getElementById("price").value,...getExtraPrices(),goBags:document.getElementById("goBags").value,goWeight:document.getElementById("goWeight").value,backBags:document.getElementById("backBags").value,backWeight:document.getElementById("backWeight").value,cabinClassGo:document.getElementById("cabinClassGo").value,cabinClassBack:document.getElementById("cabinClassBack").value,currency:currentCurrencyCode,currencyName:currentCurrencyName,outHTML:document.getElementById("out").innerHTML,hotelCount,roomCounts:JSON.parse(JSON.stringify(roomCounts)),hotelData:JSON.parse(JSON.stringify(hotelData))};
 }
 
 function setState(s){
@@ -1337,6 +1369,7 @@ function setState(s){
   let ta=document.getElementById("input");
   setTimeout(()=>autoResizeTextarea(ta),10);
   document.getElementById("price").value=s.price||"";
+  setExtraPrices(s);
   document.getElementById("goBags").value=s.goBags||"1";
   document.getElementById("goWeight").value=s.goWeight||"23";
   document.getElementById("backBags").value=s.backBags||"1";
@@ -1506,6 +1539,7 @@ function confirmReset(){
   document.getElementById("confirmModal").classList.remove("show");
   takeSnapshot();
   ["dest","input","price"].forEach(id=>document.getElementById(id).value="");
+  setExtraPrices({});
   let ta=document.getElementById("input");
   setTimeout(()=>autoResizeTextarea(ta),10);
   document.getElementById("goBags").value="1";
@@ -1968,20 +2002,32 @@ async function generate(){
   let dest=destInput||(isLCC?(lccFinalDest||""):(cities[destCode]||airports[destCode]||destCode||""));
   let priceVal=document.getElementById("price").value.trim();
   let currLabel=currentCurrencyName;
-  let priceText;
+  const extra=getExtraPrices();
+  const childVal=(hasFlights&&extra.childPriceOn)?extra.childPrice.trim():"";
+  const totalVal=(hasFlights&&extra.totalPriceOn)?extra.totalPrice.trim():"";
+  const person=childVal?"للشخص البالغ":"للشخص الواحد";
+  let priceLines=[];
   if(priceVal){
-    if(hasHotel&&hasFlights) priceText=`السعر شامل "الطيران والفندق" للشخص الواحد: ${priceVal} ${currLabel}`;
-    else if(hasHotel) priceText=`السعر شامل "الفندق" للشخص الواحد: ${priceVal} ${currLabel}`;
-    else priceText=`السعر: ${priceVal} ${currLabel} للشخص الواحد`;
-  } else {
-    priceText="السعر والإمكانية غير ثابتين لحين إتمام الحجز";
+    if(hasHotel&&hasFlights) priceLines.push(`السعر شامل "الطيران والفندق" ${person}: ${priceVal} ${currLabel}`);
+    else if(hasHotel) priceLines.push(`السعر الإجمالي "للفندق": ${priceVal} ${currLabel}`);
+    else priceLines.push(`السعر: ${priceVal} ${currLabel} ${person}`);
   }
+  if(childVal) priceLines.push(`سعر الطفل الواحد: ${childVal} ${currLabel}`);
+  if(totalVal) priceLines.push(`السعر الإجمالي لكل المسافرين: ${totalVal} ${currLabel}`);
+  if(!priceLines.length) priceLines.push("السعر والإمكانية غير ثابتين لحين إتمام الحجز");
   let goB=document.getElementById("goBags").value,goW=document.getElementById("goWeight").value;
   let backB=document.getElementById("backBags").value,backW=document.getElementById("backWeight").value;
   let icon=hasFlights&&hasHotel?"✈️🏨":hasFlights?"✈️":"🏨";
   let html=`<div class="title">${icon} عرض رحلة ${dest}   Q.go من كيوجو  ${icon}</div>`;
-  if(hasHotel&&hotels[0].checkIn&&hotels[0].checkOut){
-    html+=`<div class="date-range-line" style="text-align:center;font-size:13px;color:var(--sky);font-weight:800;margin-bottom:10px;">[ من تاريخ: ${hotels[0].checkIn} إلى ${hotels[0].checkOut} ]</div>`;
+  const byDate=(key,latest)=>hotels.map(h=>h[key]).filter(Boolean).reduce((best,v)=>{
+    if(!best) return v;
+    let a=parseAnyDate(v),b=parseAnyDate(best);
+    if(a&&b) return (latest?a>b:a<b)?v:best;
+    return latest?v:best;
+  },"");
+  const stayFrom=byDate("checkIn",false),stayTo=byDate("checkOut",true);
+  if(stayFrom&&stayTo){
+    html+=`<div class="date-range-line" style="text-align:center;font-size:13px;color:var(--sky);font-weight:800;margin-bottom:10px;">[ من تاريخ: ${stayFrom} إلى ${stayTo} ]</div>`;
   }
   let tT=["الرحلة الأولى","الرحلة الثانية","الرحلة الثالثة","الرحلة الرابعة","الرحلة الخامسة","الرحلة السادسة"];
   let lT=["الرحلة الأولى","الرحلة الثانية","الرحلة الثالثة","الرحلة الرابعة","الرحلة الخامسة","الرحلة السادسة"];
@@ -2102,7 +2148,7 @@ async function generate(){
       });
     });
   }
-  html+=`<div class="line"></div><div class="item price-line" style="font-weight:800;font-size:14.5px;color:var(--success);">💰 ${priceText}</div>`;
+  html+=`<div class="line"></div>`+priceLines.map(t=>`<div class="item price-line" style="font-weight:800;font-size:14.5px;color:var(--success);">💰 ${t}</div>`).join("");
   if(isOmra){
     html+=`<div class="small">⚠️ ملاحظة: السعر والإمكانية غير ثابتين لحين إتمام الحجز.</div>`;
   } else if(hasHotel){
