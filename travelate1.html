@@ -763,7 +763,7 @@ select option{background:var(--surface2);color:var(--white);}
 
   <div class="section-divider"></div>
 
-  <div class="section-label"><i class="fa-solid fa-coins"></i> السعر</div>
+  <div class="section-label"><i class="fa-solid fa-coins"></i> <span id="priceLabel">السعر للبالغ</span></div>
   <div style="display:flex;align-items:center;gap:8px;">
     <input id="price" placeholder="مثال: 250" oninput="validatePriceInput(this);saveToStorage()" style="flex:1;">
     <div style="display:flex;gap:5px;flex-shrink:0;">
@@ -775,9 +775,17 @@ select option{background:var(--surface2);color:var(--white);}
   </div>
   <div id="priceErr" style="color:var(--danger);font-size:12px;font-weight:700;min-height:14px;margin-top:3px;"></div>
   <div id="extraPrices">
+    <div class="section-label">عدد المسافرين (لحساب الإجمالي تلقائيًا)</div>
+    <div style="display:flex;gap:8px;">
+      <input id="adultCount" type="number" min="0" placeholder="بالغين" oninput="saveToStorage()" style="flex:1;min-width:0;">
+      <input id="childCount" type="number" min="0" placeholder="أطفال" oninput="saveToStorage()" style="flex:1;min-width:0;">
+      <input id="infantCount" type="number" min="0" placeholder="رضع" oninput="saveToStorage()" style="flex:1;min-width:0;">
+    </div>
     <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;cursor:pointer;margin-top:6px;"><input type="checkbox" id="childPriceOn" onchange="toggleExtraPrices();saveToStorage()" style="width:auto;margin:0;"> إضافة سعر الطفل</label>
     <input id="childPrice" placeholder="سعر الطفل الواحد" oninput="validatePriceInput(this);saveToStorage()" style="display:none;">
-    <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;cursor:pointer;margin-top:6px;"><input type="checkbox" id="totalPriceOn" onchange="toggleExtraPrices();saveToStorage()" style="width:auto;margin:0;"> إضافة السعر الإجمالي لكل المسافرين</label>
+    <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;cursor:pointer;margin-top:6px;"><input type="checkbox" id="infantPriceOn" onchange="toggleExtraPrices();saveToStorage()" style="width:auto;margin:0;"> إضافة سعر الرضيع</label>
+    <input id="infantPrice" placeholder="سعر الرضيع الواحد" oninput="validatePriceInput(this);saveToStorage()" style="display:none;">
+    <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;cursor:pointer;margin-top:6px;"><input type="checkbox" id="totalPriceOn" onchange="toggleExtraPrices();saveToStorage()" style="width:auto;margin:0;"> كتابة السعر الإجمالي بنفسي</label>
     <input id="totalPrice" placeholder="السعر الإجمالي" oninput="validatePriceInput(this);saveToStorage()" style="display:none;">
   </div>
 
@@ -912,27 +920,49 @@ function toggleHotelOnly(){
   saveToStorage();
 }
 
+const OPTIONAL_PRICES=["childPrice","infantPrice","totalPrice"];
+const PAX_COUNTS=["adultCount","childCount","infantCount"];
 function toggleExtraPrices(){
   let hotelOnly=document.getElementById("hotelOnlyToggle")?.checked||false;
   document.getElementById("extraPrices").style.display=hotelOnly?"none":"";
-  ["childPrice","totalPrice"].forEach(id=>{
+  document.getElementById("priceLabel").textContent=hotelOnly?"السعر الإجمالي للفندق":"السعر للبالغ";
+  OPTIONAL_PRICES.forEach(id=>{
     document.getElementById(id).style.display=document.getElementById(id+"On").checked?"":"none";
   });
 }
 function getExtraPrices(){
   let o={};
-  ["childPrice","totalPrice"].forEach(id=>{
+  OPTIONAL_PRICES.forEach(id=>{
     o[id]=document.getElementById(id).value;
     o[id+"On"]=document.getElementById(id+"On").checked;
   });
+  PAX_COUNTS.forEach(id=>o[id]=document.getElementById(id).value);
   return o;
 }
 function setExtraPrices(d){
-  ["childPrice","totalPrice"].forEach(id=>{
+  OPTIONAL_PRICES.forEach(id=>{
     document.getElementById(id).value=d[id]||"";
     document.getElementById(id+"On").checked=!!d[id+"On"];
   });
+  PAX_COUNTS.forEach(id=>document.getElementById(id).value=d[id]||"");
   toggleExtraPrices();
+}
+/* returns "" when counts are empty or a needed price is missing */
+function autoTotal(adultPrice,childPrice,infantPrice){
+  const num=v=>{
+    v=String(v).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/٫/g,".").replace(/[,،\s]/g,"");
+    return v===""?NaN:Number(v);
+  };
+  const prices=[adultPrice,childPrice,infantPrice];
+  let sum=0,pax=0;
+  for(let i=0;i<3;i++){
+    const n=Number(document.getElementById(PAX_COUNTS[i]).value)||0;
+    if(!n) continue;
+    const price=num(prices[i]);
+    if(!Number.isFinite(price)) return "";
+    sum+=n*price; pax+=n;
+  }
+  return pax?String(Math.round(sum*1000)/1000):"";
 }
 
 /* ============================================================
@@ -2014,15 +2044,20 @@ async function generate(){
   let currLabel=currentCurrencyName;
   const extra=getExtraPrices();
   const childVal=(hasFlights&&extra.childPriceOn)?extra.childPrice.trim():"";
-  const totalVal=(hasFlights&&extra.totalPriceOn)?extra.totalPrice.trim():"";
-  const person=childVal?"للشخص البالغ":"للشخص الواحد";
+  const infantVal=(hasFlights&&extra.infantPriceOn)?extra.infantPrice.trim():"";
+  let totalVal=(hasFlights&&extra.totalPriceOn)?extra.totalPrice.trim():"";
+  if(hasFlights&&!totalVal){
+    totalVal=autoTotal(priceVal,childVal,infantVal);
+    if(!totalVal&&PAX_COUNTS.some(id=>Number(document.getElementById(id).value)>0)) showToast("⚠️ الإجمالي ماتحسبش: فيه سعر ناقص");
+  }
   let priceLines=[];
   if(priceVal){
-    if(hasHotel&&hasFlights) priceLines.push(`السعر شامل "الطيران والفندق" ${person}: ${priceVal} ${currLabel}`);
+    if(hasHotel&&hasFlights) priceLines.push(`السعر شامل "الطيران والفندق" للبالغ: ${priceVal} ${currLabel}`);
     else if(hasHotel) priceLines.push(`السعر الإجمالي "للفندق": ${priceVal} ${currLabel}`);
-    else priceLines.push(`السعر: ${priceVal} ${currLabel} ${person}`);
+    else priceLines.push(`السعر للبالغ: ${priceVal} ${currLabel}`);
   }
   if(childVal) priceLines.push(`سعر الطفل الواحد: ${childVal} ${currLabel}`);
+  if(infantVal) priceLines.push(`سعر الرضيع الواحد: ${infantVal} ${currLabel}`);
   if(totalVal) priceLines.push(`السعر الإجمالي لكل المسافرين: ${totalVal} ${currLabel}`);
   if(!priceLines.length) priceLines.push("السعر والإمكانية غير ثابتين لحين إتمام الحجز");
   let goB=document.getElementById("goBags").value,goW=document.getElementById("goWeight").value;
