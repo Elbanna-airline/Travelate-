@@ -472,7 +472,7 @@ select option{background:var(--surface2);color:var(--white);}
       <li>التواجد بالمطار قبل الرحلة لمدة 3 ساعات، سواء برحلة الذهاب أو العودة.</li>
       <li>لابد أن يكون تاريخ انتهاء جواز السفر أو البطاقة المدنية 6 أشهر على الأقل من تاريخ رحلة العودة.</li>
       <li>في حالة عدم اكتمال إجراءات البصمة البيومترية، يرجى الحضور إلى المطار قبل 4 ساعات على الأقل من موعد المغادرة لتجنب فقدان الرحلة.</li>
-      <li>في حالة السفر بالبطاقة المدنية، يرجى مراعاة الآتي لتجنب أي حظر بالمطار: أن يكون جواز السفر ساريًا، وغير مفقود، أو تم سحبه.</li>
+      <li>في حالة السفر بالبطاقة المدنية، يرجى مراعاة الآتي لتجنب أي حظر بالمطار: أن يكون جواز السفر ساريًا، وغير مفقود أو مسحوب.</li>
       <li>التأشيرة ومتطلبات السفر مسؤولية المسافر.</li>
       <li>تخضع خدمة الأسرّة والطلبات الخاصة لمدى التوفر لدى الفندق عند تسجيل الوصول.</li>
     </ol>
@@ -511,7 +511,7 @@ select option{background:var(--surface2);color:var(--white);}
     <p>رقم الرحلة <strong id="operatedByFlightNo" style="color:var(--info);font-family:monospace;"></strong> يتكوّن من 4 أرقام. لو الرحلة يتم تشغيلها بواسطة شركة طيران أخرى اكتب اسمها، وإن كانت رحلة داخلية عادية اضغط تخطي.</p>
     <input id="operatedByInput" placeholder="مثال: فلاي دبي" oninput="document.getElementById('operatedBySaveBtn').disabled=!this.value.trim()">
     <button class="airport-modal-save" id="operatedBySaveBtn" onclick="saveOperatedBy()" disabled><i class="fa-solid fa-floppy-disk"></i> حفظ</button>
-    <button class="airport-modal-skip" onclick="skipOperatedBy()">تخطي (Skip)</button>
+    <button class="airport-modal-skip" onclick="skipOperatedBy()">تخطي</button>
   </div>
 </div>
 
@@ -806,7 +806,7 @@ select option{background:var(--surface2);color:var(--white);}
       alt="TravELate"
       class="footer-brand-img">
     <div class="footer-tagline">Travel, Decoded</div>
-    <div class="footer-by"><span>By Mahmoud elbanna</span></div>
+    <div class="footer-by"><span>By Mahmoud Elbanna</span></div>
     <div class="footer-powered">Powered by TravELate v3</div>
   </div>
 </div>
@@ -1350,7 +1350,7 @@ document.addEventListener("keydown",function(e){
 });
 
 function copyRules(){
-  let t=`✅ قوانين الحجوزات:\n\n1- الحجز غير قابل للاسترجاع.\n2- الحجز غير قابل للتعديل.\n3- التواجد بالمطار قبل الرحلة لمدة 3 ساعات، سواء برحلة الذهاب أو العودة.\n4- لابد أن يكون تاريخ انتهاء جواز السفر أو البطاقة المدنية 6 أشهر على الأقل من تاريخ رحلة العودة.\n5- في حالة عدم اكتمال إجراءات البصمة البيومترية، يرجى الحضور إلى المطار قبل 4 ساعات على الأقل من موعد المغادرة لتجنب فقدان الرحلة.\n6- في حالة السفر بالبطاقة المدنية، يرجى مراعاة الآتي لتجنب أي حظر بالمطار: أن يكون جواز السفر ساريًا، وغير مفقود، أو تم سحبه.\n7- التأشيرة ومتطلبات السفر مسؤولية المسافر.\n8- تخضع خدمة الأسرّة والطلبات الخاصة لمدى التوفر لدى الفندق عند تسجيل الوصول.`;
+  let t=`✅ قوانين الحجوزات:\n\n1- الحجز غير قابل للاسترجاع.\n2- الحجز غير قابل للتعديل.\n3- التواجد بالمطار قبل الرحلة لمدة 3 ساعات، سواء برحلة الذهاب أو العودة.\n4- لابد أن يكون تاريخ انتهاء جواز السفر أو البطاقة المدنية 6 أشهر على الأقل من تاريخ رحلة العودة.\n5- في حالة عدم اكتمال إجراءات البصمة البيومترية، يرجى الحضور إلى المطار قبل 4 ساعات على الأقل من موعد المغادرة لتجنب فقدان الرحلة.\n6- في حالة السفر بالبطاقة المدنية، يرجى مراعاة الآتي لتجنب أي حظر بالمطار: أن يكون جواز السفر ساريًا، وغير مفقود أو مسحوب.\n7- التأشيرة ومتطلبات السفر مسؤولية المسافر.\n8- تخضع خدمة الأسرّة والطلبات الخاصة لمدى التوفر لدى الفندق عند تسجيل الوصول.`;
   navigator.clipboard.writeText(t).then(()=>showToast("✅ تم نسخ القوانين")).catch(()=>showToast("❌ تعذّر النسخ"));
 }
 
@@ -1989,7 +1989,7 @@ function updateBaggageVisibility(){
   wrap.style.display = tripCount >= 2 ? "" : "none";
 }
 
-async function generate(){
+async function generate(silent){
   let isHotelOnly=document.getElementById("hotelOnlyToggle")?.checked||false;
   let isLCC=(!isHotelOnly)&&(document.getElementById("lccToggle")?.checked||false);
   let raw=(isHotelOnly||isLCC)?"":document.getElementById("input").value.trim();
@@ -2019,7 +2019,7 @@ async function generate(){
   } else {
     hasFlights=lines.length>0;
   }
-  if(!hasFlights&&!hasHotel){document.getElementById("out").innerHTML="❌ يرجى لصق بيانات الرحلة أو إضافة فندق على الأقل.";return;}
+  if(!hasFlights&&!hasHotel){document.getElementById("out").innerHTML=silent?"سيظهر العرض المنسق هنا جاهز للنسخ...":"❌ يرجى لصق بيانات الرحلة أو إضافة فندق على الأقل.";return;}
   let destInput=document.getElementById("dest").value.trim();
   let isOmra=destInput.includes("عمرة");
   let cabinGo=document.getElementById("cabinClassGo").value;
@@ -2027,11 +2027,13 @@ async function generate(){
   let trips=[],ci=-1,allParsed=[];
   if(hasFlights&&!isLCC){
     allParsed=lines.map(l=>parseFlexible(l));
+    if(!silent){ /* النوافذ المنبثقة لا تظهر أثناء الكتابة */
     await checkUnknownAirlines(allParsed);
     allParsed=lines.map(l=>parseFlexible(l));
     await checkFourDigitFlights(allParsed);
     await checkAirportCodes(allParsed);
     allParsed=lines.map(l=>parseFlexible(l));
+    }
     allParsed.forEach(p=>{
       if(!p.isTransit){ci++;trips[ci]=[];}
       if(ci>=0) trips[ci].push(p);
@@ -2048,7 +2050,7 @@ async function generate(){
   let totalVal=(hasFlights&&extra.totalPriceOn)?extra.totalPrice.trim():"";
   if(hasFlights&&!totalVal){
     totalVal=autoTotal(priceVal,childVal,infantVal);
-    if(!totalVal&&PAX_COUNTS.some(id=>Number(document.getElementById(id).value)>0)) showToast("⚠️ الإجمالي ماتحسبش: فيه سعر ناقص");
+    if(!totalVal&&PAX_COUNTS.some(id=>Number(document.getElementById(id).value)>0)&&!silent) showToast("⚠️ الإجمالي ماتحسبش: فيه سعر ناقص");
   }
   let priceLines=[];
   if(priceVal){
@@ -2271,5 +2273,496 @@ Object.assign(airports,customAirports);
 const cities=Object.fromEntries([["KWI","الكويت"],["DXB","دبي"],["AUH","أبوظبي"],["SHJ","الشارقة"],["DOH","الدوحة"],["RUH","الرياض"],["JED","جدة"],["DMM","الدمام"],["MED","المدينة المنورة"],["CAI","القاهرة"],["HRG","الغردقة"],["SSH","شرم الشيخ"],["AMM","عمان"],["BEY","بيروت"],["MCT","مسقط"],["SLL","صلالة"],["BAH","المنامة"],["IST","إسطنبول"],["AYT","أنطاليا"],["LON","لندن"],["PAR","باريس"],["FRA","فرانكفورت"],["MUC","ميونخ"],["BER","برلين"],["AMS","أمستردام"],["MAD","مدريد"],["BCN","برشلونة"],["ROM","روما"],["MIL","ميلانو"],["ZRH","زيورخ"],["GVA","جنيف"],["VIE","فيينا"],["ATH","أثينا"],["NYC","نيويورك"],["LAX","لوس أنجلوس"],["SFO","سان فرانسيسكو"],["MIA","ميامي"],["WAS","واشنطن"],["TOR","تورونتو"],["BKK","بانكوك"],["HKT","بوكيت"],["SIN","سنغافورة"],["HKG","هونغ كونغ"],["TOK","طوكيو"],["OSA","أوساكا"],["SEL","سيول"],["KUL","كوالالمبور"],["DEL","نيودلهي"],["BOM","مومباي"],["SYD","سيدني"],["MEL","ملبورن"],["AKL","أوكلاند"],["JNB","جوهانسبرغ"],["CPT","كيب تاون"],["NBO","نيروبي"],["ABJ","أبيدجان"],["COO","كوتونو"],["CAS","الدار البيضاء"],["RAK","مراكش"],["TUN","تونس"],["ALG","الجزائر"],["ADD","أديس أبابا"],["LOS","لاغوس"],["OSL","أوسلو"],["ARN","ستوكهولم"],["CPH","كوبنهاغن"],["HEL","هلسنكي"],["DUB","دبلن"],["PRG","براغ"],["BUD","بودابست"],["WAW","وارسو"],["LIS","لشبونة"],["BRU","بروكسل"],["HAM","هامبورغ"],["VCE","البندقية"],["NAP","نابولي"],["SOF","صوفيا"],["MOW","موسكو"],["GYD","باكو"],["EVN","يريفان"],["TBS","تبليسي"],["TAS","طشقند"],["ALA","ألماتي"],["KHI","كراتشي"],["LHE","لاهور"],["ISB","إسلام آباد"],["DAC","دكا"],["CMB","كولومبو"],["MLE","ماليه"],["KTM","كاتماندو"],["HAN","هانوي"],["SGN","هو تشي منه"],["CGK","جاكرتا"],["DPS","بالي"],["MNL","مانيلا"],["TPE","تايبيه"],["BJS","بكين"],["SHA","شنغهاي"],["CAN","غوانغتشو"],["PER","بيرث"],["SEA","سياتل"],["DEN","دنفر"],["DFW","دالاس"],["ATL","أتلانتا"],["BOS","بوسطن"],["CUN","كانكون"],["BOG","بوغوتا"],["LIM","ليما"],["BGW","بغداد"],["EBL","أربيل"],["BSR","البصرة"],["NJF","النجف"],["SAH","صنعاء"],["ADE","عدن"],["DAM","دمشق"],["KRT","الخرطوم"],["MGQ","مقديشو"],["JIB","جيبوتي"],["NKC","نواكشوط"]]);
 
 </script>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style id="v2">
+html.v2.light-mode{color-scheme:light;--surface:#f4f6ff;--surface2:#fff;--surface3:#f7f8fe;--inset:#f7f8fe;--field-focus:#fff;--border:#e3e7f6;--border-strong:#cdd4ef;--white:#17213f;--text-soft:#414c6e;--gray:#69748f;--placeholder:#8b94ad;--primary:#4a5df0;--primary-hover:#3849d6;--primary-border:#4a5df0;--info:#3447b8;--sky:#1d6fa8;--danger:#c2372f;--success:#087a55;--yellow:#94640a;--btn-bg:#eef0fd;--btn-bg-hover:#e2e6fc;--btn-border:#d5daf6;--btn-text:#2a356b;--reset-bg:#fff1f0;--reset-bg-hover:#ffe3e1;--reset-border:#ffd2cf;--bar-bg:rgba(255,255,255,.95);--radius:18px;--radius-sm:12px;--radius-btn:12px}
+.v2.light-mode body{background:radial-gradient(900px 420px at 90% -80px,#dfe4ff,transparent),radial-gradient(700px 380px at 0 0,#ffe9e5,transparent),var(--surface)!important;font-family:Tajawal,Cairo,sans-serif}
+.v2 .container{max-width:1180px!important}
+.v2 .container>.card{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+.v2 .container>.card::before,.v2 .container>.card::after{content:none!important}
+.v2 .grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+.v2 .step,.v2 .side{background:var(--surface2);border:1px solid var(--border);border-radius:22px;padding:22px;box-shadow:0 14px 34px -22px rgba(48,62,160,.35)}
+.v2 .step{margin-bottom:18px;border-top:4px solid var(--c)}
+.v2 .step-h{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--white);margin-bottom:14px}
+.v2 .step-h b{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:var(--c);color:#fff}
+.v2 .section-divider{display:none}
+.v2 .side{position:sticky;top:16px}
+.v2 .side #out{min-height:340px;max-height:55vh;overflow:auto;margin-top:14px;background:var(--surface3);border-style:dashed}
+.v2 .btn{min-height:44px;font-weight:700;transition:transform .15s,box-shadow .15s}
+.v2 .btn:hover{transform:translateY(-1px)}
+.v2 .btn-create{flex-basis:100%;min-height:54px;font-size:17px;background:linear-gradient(120deg,#4a5df0,#6c5cf0)!important;color:#fff!important;box-shadow:0 12px 24px -12px #4a5df0}
+.v2 input:not([type=checkbox]):not([type=radio]):focus,.v2 select:focus,.v2 textarea:focus{box-shadow:0 0 0 4px rgba(74,93,240,.15)!important;border-color:#4a5df0!important}
+@media(max-width:900px){.v2 .grid2{grid-template-columns:1fr}.v2 .side{position:static}}
+</style>
+<script>
+(function(){
+  document.documentElement.classList.add('v2','light-mode');
+  var card=document.querySelector('.container>.card'), create=document.querySelector('.btn-create');
+  if(!card||!create) return;
+  var row=create.parentElement, out=document.getElementById('out');
+  var grid=document.createElement('div'), main=document.createElement('div'), side=document.createElement('aside');
+  grid.className='grid2'; side.className='side';
+  var steps=[['الرحلة','#4a5df0'],['الفنادق','#f2645a'],['السعر والمسافرين','#0f9f72']], i=0, box;
+  function step(){var d=document.createElement('section');d.className='step';d.style.setProperty('--c',steps[i][1]);
+    d.innerHTML='<div class="step-h"><b>'+(i+1)+'</b>'+steps[i][0]+'</div>';main.appendChild(d);return d;}
+  box=step();
+  var nodes=Array.prototype.slice.call(card.children), stop=nodes.indexOf(row);
+  nodes.slice(0,stop).forEach(function(n){
+    if(n.classList.contains('section-divider')&&i<2){i++;box=step();}
+    box.appendChild(n);
+  });
+  side.appendChild(row); side.appendChild(out);
+  grid.appendChild(main); grid.appendChild(side);
+  card.insertBefore(grid,card.firstChild);
+})();
+</script>
+<style id="v3">
+.v2 .tl-total{position:relative;overflow:hidden;border-radius:20px;padding:18px 20px;margin-bottom:14px;color:#fff;background:linear-gradient(135deg,#17215c,#4a5df0 60%,#8a5cf0);box-shadow:0 20px 36px -20px #3b49c9}
+.v2 .tl-total::before{content:"✈";position:absolute;left:14px;top:-14px;font-size:96px;opacity:.12;transform:rotate(-20deg)}
+.v2 .tl-total small{display:block;font-size:13px;opacity:.85}
+.v2 .tl-total strong{display:block;font-size:40px;font-weight:800;line-height:1.3;font-variant-numeric:tabular-nums}
+.v2 .tl-total div{border-top:2px dashed rgba(255,255,255,.35);margin-top:10px;padding-top:10px;font-size:13px}
+.v2 .step{transition:box-shadow .25s,transform .25s;animation:up .5s ease both}
+.v2 .step:nth-child(2){animation-delay:.08s}.v2 .step:nth-child(3){animation-delay:.16s}
+.v2 .step:focus-within{transform:translateY(-2px);box-shadow:0 0 0 2px var(--c),0 24px 44px -26px var(--c)}
+.v2 input:not([type=checkbox]):not([type=radio]),.v2 select{min-height:46px}
+.v2 #adultCount,.v2 #childCount,.v2 #infantCount{text-align:center;font-size:20px;font-weight:800}
+@keyframes up{from{opacity:0;translate:0 14px}}
+@media(prefers-reduced-motion:reduce){.v2 .step{animation:none}}
+</style>
+<script>
+(function(){
+  var side=document.querySelector('.v2 .side'); if(!side) return;
+  var box=document.createElement('div'); box.className='tl-total';
+  box.innerHTML='<small>السعر الإجمالي</small><strong aria-live="polite"></strong><div></div>';
+  side.insertBefore(box,side.firstChild);
+  var $=function(id){return document.getElementById(id)}, last='';
+  function update(){
+    box.style.display=$('hotelOnlyToggle').checked?'none':'';
+    var child=$('childPriceOn').checked?$('childPrice').value:'', inf=$('infantPriceOn').checked?$('infantPrice').value:'';
+    var manual=$('totalPriceOn').checked?$('totalPrice').value.trim():'';
+    var total=manual||autoTotal($('price').value,child,inf);
+    var cur=(document.querySelector('.currency-badge.active,.currency-badge.selected')||{}).textContent||'';
+    var names=['بالغ','طفل','رضيع'], parts=[];
+    ['adultCount','childCount','infantCount'].forEach(function(id,i){var n=Number($(id).value)||0;if(n)parts.push(n+' '+names[i]);});
+    var note=total?(parts.join(' + ')||'إجمالي مكتوب يدويًا'):'اكتب السعر وعدد المسافرين (ولكل فئة سعرها)';
+    var key=total+cur+note; if(key===last) return; last=key;
+    box.querySelector('strong').textContent=total?total+' '+cur:'—';
+    box.querySelector('div').textContent=note;
+  }
+  ['input','change','click'].forEach(function(e){document.addEventListener(e,function(){setTimeout(update,0)})});
+  setInterval(update,600); update();
+})();
+</script>
+<style>html.v2,.v2 body,.v2 .container,.v2 .container>.card{overflow:visible!important}.v2 body{overflow-x:clip!important}@media(min-width:901px){.v2 .side{max-height:calc(100vh - 32px);overflow:auto}.v2 .side #out{min-height:140px;max-height:30vh}}</style>
+<style id="v4">
+.v2 .container{max-width:1320px!important}
+.v2 .grid2{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.v2 .side{max-height:none!important;overflow:visible!important}
+.v2 .side #out{min-height:120px!important;max-height:none!important;height:auto;overflow:visible!important;overflow-wrap:anywhere;margin-top:12px}
+@media(max-width:900px){.v2 .grid2{grid-template-columns:minmax(0,1fr)}}
+.v2 .side .buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0}
+.v2 .side .buttons .btn{min-width:0;width:100%;padding:8px 4px}
+.v2 .side .buttons .btn-copy{grid-column:1/-1;order:-1;min-height:52px;font-size:17px;background:#4a5df0;border-color:#4a5df0;color:#fff}
+.v2 .side .buttons .btn-create{min-height:44px;font-size:13px;background:var(--btn-bg)!important;color:var(--btn-text)!important;box-shadow:none}
+.v2 .step-h{flex-wrap:wrap}
+.v2 .tl-tools{display:flex;gap:6px;margin-inline-start:auto}
+.v2 .tl-tools .btn{flex:none;min-width:0;min-height:34px;padding:4px 12px;font-size:12px}
+.v2 .tl-mode{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:14px 0;padding:4px;border-radius:14px;background:var(--surface3);border:1px solid var(--border)}
+.v2 .tl-mode button{font:700 13px Cairo,sans-serif;min-height:40px;border:0;border-radius:10px;background:none;color:var(--text-soft);cursor:pointer}
+.v2 .tl-mode button[aria-pressed=true]{background:#4a5df0;color:#fff}
+.v2 #hotelsContainer+.add-btn{width:100%;justify-content:center;min-height:46px}
+</style>
+<script>
+(function(){
+  var side=document.querySelector('.v2 .side'); if(!side) return;
+  var $=function(id){return document.getElementById(id)};
+  var hotel=$('hotelOnlyToggle'), lcc=$('lccToggle');
+
+  /* أزرار المسح والتراجع في رأس كل قسم */
+  var heads=document.querySelectorAll('.v2 .step-h');
+  function tools(head,undoId,reset){
+    var undo=$(undoId), old=undo.parentElement, box=document.createElement('div');
+    box.className='tl-tools';
+    reset.innerHTML='<i class="fa-solid fa-rotate-left"></i> مسح';
+    undo.innerHTML='<i class="fa-solid fa-clock-rotate-left"></i> تراجع';
+    [undo,reset].forEach(function(b){b.removeAttribute('style');box.appendChild(b)});
+    head.appendChild(box); old.remove(); return box;
+  }
+  var flightTools=tools(heads[0],'undoFlightBtn',document.querySelector('[onclick="resetFlight()"]'));
+  tools(heads[1],'undoHotelBtn',document.querySelector('[onclick="resetHotels()"]'));
+
+  /* اختيار نوع العرض بدل مربعي الاختيار */
+  var mode=document.createElement('div'); mode.className='tl-mode';
+  ['طيران GDS','طيران LCC','فندق فقط'].forEach(function(t,i){
+    var b=document.createElement('button'); b.type='button'; b.textContent=t;
+    b.onclick=function(){
+      hotel.checked=i===2; if(i<2) lcc.checked=i===1;
+      toggleLCC(); toggleHotelOnly(); saveToStorage(); tick();
+    };
+    mode.appendChild(b);
+  });
+  heads[0].after(mode);
+  hotel.parentElement.style.display=lcc.parentElement.style.display='none';
+
+  var copy=document.querySelector('.btn-copy'), create=document.querySelector('.btn-create');
+  create.innerHTML='<i class="fa-solid fa-rotate"></i> تحديث';
+  document.querySelector('.buttons .btn-reset').innerHTML='مسح الكل';
+  $('undoBtn').innerHTML='تراجع';
+
+  /* المعاينة التلقائية */
+  var last=null, timer;
+  function signature(){
+    var v=[].map.call(document.querySelectorAll('.container input,.container select,.container textarea'),function(e){return e.type==='checkbox'?e.checked:e.value});
+    var on=[].map.call(document.querySelectorAll('.currency-badge.active,.trip-type-btn.active'),function(e){return e.textContent});
+    return JSON.stringify([v,on]);
+  }
+  function stick(){side.style.top=Math.min(16,innerHeight-side.offsetHeight-16)+'px'}
+  function tick(){
+    var m=hotel.checked?2:(lcc.checked?1:0);
+    [].forEach.call(mode.children,function(b,i){b.setAttribute('aria-pressed',i===m)});
+    flightTools.style.display=hotel.checked?'none':'';
+    var now=signature(); if(now===last) return; last=now;
+    clearTimeout(timer);
+    timer=setTimeout(function(){generate(true).catch(function(e){console.warn(e)})},250);
+  }
+  /* منع تشغيل مزدوج يفتح النوافذ مرتين */
+  var run=window.generate, pending=null;
+  window.generate=function(silent){
+    if(silent) return run(true);
+    if(!pending) pending=run().finally(function(){pending=null;last=null});
+    return pending;
+  };
+  /* بعد الانتهاء من لصق الحجز: اسأل عن الأكواد غير المعروفة */
+  $('input').addEventListener('change',function(){
+    if(!hotel.checked&&!lcc.checked&&this.value.trim()) generate();
+  });
+  document.addEventListener('input',tick); document.addEventListener('change',tick);
+  setInterval(tick,500); new ResizeObserver(stick).observe(side); addEventListener('resize',stick); tick();
+})();
+</script>
+<style>
+.tl-shot{--a:#4a5df0;--b:#b06cf0;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;cursor:pointer;margin-bottom:14px;padding:26px 18px 18px;border-radius:22px;border:1.5px solid transparent;background:linear-gradient(var(--surface2),var(--surface2)) padding-box,linear-gradient(135deg,var(--a),var(--b),#f2645a) border-box;box-shadow:0 18px 40px -24px var(--a);transition:transform .2s,box-shadow .2s}
+.tl-shot:hover,.tl-shot:focus,.tl-shot.drag{transform:translateY(-2px);box-shadow:0 0 0 4px rgba(122,100,240,.18),0 24px 44px -22px var(--a)}
+.tl-shot.drag{transform:scale(1.02)}
+.tl-ico{width:62px;height:62px;border-radius:20px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 12px 22px -10px var(--a)}
+.tl-ico svg{width:32px;height:32px}
+.tl-shot b{font-size:17px;font-weight:800;color:var(--white)}
+.tl-how{font-size:13px;color:var(--gray)}
+.tl-how kbd{font:700 11px 'Space Grotesk',monospace;padding:2px 7px;border-radius:6px;border:1px solid var(--border-strong);border-bottom-width:3px;background:var(--surface3);color:var(--white)}
+.tl-pick{font:700 13px Cairo,sans-serif;cursor:pointer;margin-top:4px;padding:9px 26px;border:0;border-radius:999px;color:#fff;background:linear-gradient(135deg,var(--a),var(--b))}
+.tl-shot small{font-size:12.5px;line-height:1.8;color:var(--text-soft);white-space:pre-line}
+.tl-shot small:empty{display:none}
+.tl-shot.busy::after{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:var(--b);box-shadow:0 0 20px 8px var(--b);animation:tlscan 1.6s ease-in-out infinite alternate}
+@keyframes tlscan{to{top:calc(100% - 3px)}}
+</style>
+<script>
+(function(){
+  var list=document.getElementById('hotelsContainer'); if(!list) return;
+  var $=function(id){return document.getElementById(id)};
+  var box=document.createElement('div'); box.className='tl-shot'; box.tabIndex=0;
+  box.setAttribute('aria-label','لصق صورة حجز الفندق');
+  box.innerHTML='<span class="tl-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M4 18l5-5 3.5 3.5L16 13l4 4"/></svg></span><b>صورة الحجز تملا الفندق</b><span class="tl-how">الصق بـ <kbd>Ctrl</kbd> <kbd>V</kbd> أو اسحب الصورة هنا</span><small aria-live="polite"></small>';
+  var file=document.createElement('input'); file.type='file'; file.accept='image/*'; file.hidden=true;
+  var pick=document.createElement('button'); pick.type='button'; pick.className='tl-pick'; pick.textContent='اختيار صورة';
+  box.insertBefore(pick,box.querySelector('small'));
+  list.before(box); document.body.appendChild(file);
+  var note=box.querySelector('small'), busy=false, lib;
+  function say(t){note.textContent=t}
+  function load(){
+    return lib||(lib=new Promise(function(ok,no){
+      var s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+      s.onload=ok; s.onerror=function(){lib=null;s.remove();no()}; document.head.appendChild(s);
+    }));
+  }
+  /* نقرا المكتوب بس: الصور والنجوم بتتمسح قبل القراءة.
+     الكلام خلفيته لون واحد غالب، أما الصورة فألوانها متفرقة على مساحة كبيرة. */
+  function erasePictures(c){
+    var x=c.getContext('2d'), W=c.width, H=c.height, d=x.getImageData(0,0,W,H).data;
+    var S=8, cw=Math.ceil(W/S), ch=Math.ceil(H/S), busyCell=new Uint8Array(cw*ch);
+    for(var cy=0;cy<ch;cy++) for(var cx=0;cx<cw;cx++){
+      var h={}, n=0, top=0;
+      for(var y=cy*S;y<Math.min(H,cy*S+S);y++) for(var px=cx*S;px<Math.min(W,cx*S+S);px++){
+        var i=(y*W+px)*4, k=(d[i]>>4)<<8|(d[i+1]>>4)<<4|(d[i+2]>>4);
+        h[k]=(h[k]||0)+1; n++; if(h[k]>top) top=h[k];
+      }
+      if(top/n<0.45) busyCell[cy*cw+cx]=1;
+    }
+    x.fillStyle='#fff';
+    for(var s0=0;s0<busyCell.length;s0++){
+      if(!busyCell[s0]) continue;
+      var st=[s0], count=0, x0=cw, x1=0, y0=ch, y1=0; busyCell[s0]=0;
+      while(st.length){
+        var q=st.pop(), qx=q%cw, qy=(q-qx)/cw; count++;
+        x0=Math.min(x0,qx); x1=Math.max(x1,qx); y0=Math.min(y0,qy); y1=Math.max(y1,qy);
+        for(var dy=-1;dy<2;dy++) for(var dx=-1;dx<2;dx++){
+          var nx=qx+dx, ny=qy+dy, j=ny*cw+nx;
+          if(nx>=0&&ny>=0&&nx<cw&&ny<ch&&busyCell[j]){busyCell[j]=0;st.push(j)}
+        }
+      }
+      var bw=x1-x0+1, bh=y1-y0+1;
+      /* سطر الكلام قصير، فمش بيوصل لارتفاع 4 مربعات */
+      if(bw>=4&&bh>=4&&count/(bw*bh)>=0.4) x.fillRect(x0*S-2,y0*S-2,bw*S+4,bh*S+4);
+    }
+    /* نجوم التقييم الذهبي */
+    var img=x.getImageData(0,0,W,H), p=img.data;
+    for(var m=0;m<p.length;m+=4)
+      if(p[m]>200&&p[m+1]>135&&p[m+1]<225&&p[m+2]<110||p[m]>220&&p[m+1]>220&&p[m+2]<190||p[m]>225&&p[m+1]>150&&p[m]-p[m+2]>40) p[m]=p[m+1]=p[m+2]=255;
+    x.putImageData(img,0,0);
+  }
+  /* التكبير 3 مرات يحسن دقة القراءة */
+  async function enlarge(f,keep){
+    var im=await createImageBitmap(f), src=document.createElement('canvas');
+    src.width=im.width; src.height=im.height;
+    var sx=src.getContext('2d',{willReadFrequently:true});
+    sx.fillStyle='#fff'; sx.fillRect(0,0,src.width,src.height); sx.drawImage(im,0,0);
+    if(!keep) erasePictures(src);
+    var k=Math.min(3,3600/im.width), c=document.createElement('canvas');
+    c.width=im.width*k; c.height=im.height*k;
+    var x=c.getContext('2d'); x.filter='grayscale(1)'; x.imageSmoothingQuality='high'; x.drawImage(src,0,0,c.width,c.height);
+    return c;
+  }
+  function parse(t){
+    var lines=t.split('\n').map(function(l){return l.trim()}).filter(Boolean), r={rooms:[]};
+    var nameLine=lines.find(function(l){return /hotel|resort|inn\b|suites|apart/i.test(l)&&l.length<70&&!/check|price|take |search|home|\bmap\b|filter|\s\/\s/i.test(l)});
+    var crumb=(t.match(/hotels?[ \t]*search[ \t]*[\/|>\\]?[ \t]*([A-Za-z][^\n]{3,70})/i)||[])[1];
+    if(nameLine) r.name=nameLine.replace(/[^A-Za-z0-9)'.]+$/,'').replace(/(\s+[^A-Za-z0-9\s]\S*)+$/,'').replace(/^[^A-Za-z0-9]+/,'');
+    /* احتياط: بقايا رموز أو حروف صغيرة قبل الاسم */
+    if(r.name){
+      var w=r.name.split(/\s+/);
+      while(w.length>1&&(!/[A-Za-z0-9]/.test(w[0])||(/^[a-z]{1,3}$/.test(w[0])&&!/^(le|la|al|el|de|the|w|nh|ac)$/.test(w[0])))) w.shift();
+      r.name=w.join(' ');
+    }
+    if(r.name) r.name=r.name.replace(/^.*?[\]\)}|@©®]\s+/,'');
+    if(crumb){r.name=crumb.replace(/[^A-Za-z0-9)'.]+$/,'').trim(); r.crumb=true}
+    /* العنوان: سطر فيه فواصل ورقم بريدي أو اسم شارع */
+    var adr=lines.find(function(l){return (l.match(/,/g)||[]).length>=2&&l.length<190&&/\d{4,}|\b(rue|street|st\.|road|avenue|via|calle)\b/i.test(l)&&!/(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d|adults?\b|nights?\b/i.test(l)});
+    if(adr){
+      adr=adr.replace(/\s+[\d.,]+\s*(KWD|SAR|AED|USD).*$/i,'').replace(/^[^A-Za-z0-9]*(?:\S{1,2}\s+)?(?=\d+(?:-\d+)?\s+[A-Za-z])/,'').replace(/^[^A-Za-z0-9]+/,'').replace(/(\d{4,6})(?!.*\d{4}).*$/,'$1').replace(/[^A-Za-z0-9.)]+$/,'');
+      /* الموقع بيكرر المدينة والدولة والرقم البريدي، نسيبهم مرة واحدة */
+      var seen={};
+      r.address=adr.split(',').map(function(x){return x.trim()}).filter(function(x){
+        var keys=[x.toLowerCase(),x.replace(/\b\d{4,6}\b/g,'').trim().toLowerCase()];
+        if(seen[keys[0]]||keys[1]&&seen[keys[1]]) return false;
+        keys.concat(x.match(/\b\d{4,6}\b/)||[]).forEach(function(k){if(k)seen[k]=1}); return true;
+      }).join(', ');
+      r.city=(r.address.match(/\b\d{4,6}\s+([A-Z][A-Za-z' -]+?)\s*(,|$)/)||r.address.match(/,\s*\d{4,6}\s*,\s*([A-Z][A-Za-z' -]+?)\s*(,|$)/)||[])[1]||'';
+    }
+    var i=t.match(/check.?in\D{0,5}(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/i), o=t.match(/check.?out\D{0,5}(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/i);
+    var months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    function date(m){return m&&months[m[2]-1]?Number(m[1])+' '+months[m[2]-1]+' '+m[3]:''}
+    r.checkIn=date(i); r.checkOut=date(o);
+    /* تاريخ مكتوب بالكلام: Fri, January 29, 2027 - Sun, January 31, 2027 */
+    var mo='(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?\\s+(\\d{1,2}),?\\s+(\\d{4})';
+    var rg=t.match(new RegExp(mo+'\\s*[-–—~]+\\s*(?:[A-Za-z]{3,9},?\\s+)?'+mo,'i'));
+    if(rg&&!r.checkIn){
+      var mn=function(x){return 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(x.toLowerCase())/3};
+      r.checkIn=Number(rg[2])+' '+months[mn(rg[1])]+' '+rg[3];
+      r.checkOut=Number(rg[5])+' '+months[mn(rg[4])]+' '+rg[6];
+    }
+    r.adults=(t.match(/\b1\s*Rooms?\W{0,4}(\d+)\s*Adu\w*/i)||[])[1]||'';
+    var re=/(\d+)\s*[x×*]\s+([A-Za-z][^\n]*)/g, m;
+    while((m=re.exec(t))) for(var n=0;n<Math.min(Number(m[1]),9);n++) r.rooms.push(m[2].replace(/\s+,/g,',').trim());
+    /* من غير «1 ×»: أول سطر فيه مسمى غرفة */
+    if(!r.rooms.length){
+      var rl=lines.find(function(l){return /\b(room|suite|studio|apartment|villa)\b/i.test(l)&&/\b(standard|double|twin|single|triple|quadruple|deluxe|superior|classic|family|executive|premium|king|queen|bed|junior)\b/i.test(l)&&!/filter|insert|nights|policy|take /i.test(l)&&l!==nameLine});
+      if(rl) r.rooms.push(rl.replace(/\s*(\bpackage\b|\broom only\b|[\d.,]+\s*(KWD|SAR|AED|USD)).*$/i,'').replace(/^[^A-Za-z]+/,'').replace(/\s+,/g,',').replace(/[^A-Za-z0-9)]+$/,''));
+    }
+    var board=(t.match(/board\s*:\s*([^\n]+)/i)||[])[1]||'';
+    /* صفوف الغرف بتيجي بعد شريط الفلاتر (عشان مربع Breakfast بتاع الفلتر ما يتحسبش) */
+    var cut=0; lines.forEach(function(l,k){if(/filter|meal plan|cancel+ation policy/i.test(l)&&!/\b(room|suite)\b.*(KWD|SAR|AED|USD)/i.test(l)&&k<lines.length-1&&/filter|insert/i.test(l)) cut=k+1});
+    var rows=cut?lines.slice(cut).join('\n'):'';
+    function meal(x){return /room\s*only/i.test(x)?'بدون وجبات':/all.?inclusive/i.test(x)?'All Inclusive':/full.?board/i.test(x)?'شامل الوجبات':/half.?board/i.test(x)?'إفطار وعشاء':/br\w{1,3}k?[fd]a?st|bed\s*(&|and)/i.test(x)?'شامل الإفطار':''}
+    r.meals=meal(board)||meal(rows)||(/room only/i.test(t)?'بدون وجبات':'');
+    var p=t.match(/total[^\n\d]*([\d.,]+)\s*(KWD|SAR|AED|USD)/i);
+    /* من غير Total: أول سعر مكتوب في الصفحة */
+    if(!p) p=rows.match(/(\d[\d.,]*)\s*(KWD|SAR|AED|USD)/i)||t.match(/(\d[\d.,]*)\s*(KWD|SAR|AED|USD)/i);
+    /* نفس السعر مكتوب فوق وفي صف الغرفة: لو الفرق رقم واحد يبقى غلطة قراءة، ناخد اللي فوق (خطه أوضح) ونبّه */
+    var top=t.match(/(\d[\d.,]*)\s*(KWD|SAR|AED|USD)/i);
+    if(p&&top&&top[1]!==p[1]&&top[2].toUpperCase()===p[2].toUpperCase()){
+      r.priceAlt=p[1];
+      if(top[1].length===p[1].length&&[].filter.call(top[1],function(c,k){return c!==p[1][k]}).length===1){r.priceAlt=p[1];p=top}
+      else r.priceAlt=top[1];
+    }
+    if(p){r.price=p[1].replace(/,(\d{3})(?!\d)/g,'$1').replace(',','.');r.currency=p[2].toUpperCase()}
+    return r;
+  }
+  /* يشيل الحرفين الزيادة اللي جنب اسم الفندق ومسمى الإقامة */
+  function clean(v){
+    var keep=/^(al|el|le|la|de|du|da|st|jw|mr|my|ii|iv|vi)$/i, p;
+    v=String(v||'').trim();
+    do{ p=v;
+      v=v.replace(/[\s,|\-–—]*[(\[]?\b([A-Za-z]{2})\b[)\]]?(?=\s*(,|$))/,function(m,w){return keep.test(w)?m:''})
+         .replace(/^[(\[]?([A-Za-z]{2})[)\]]?[\s|\-–—]+/,function(m,w){return keep.test(w)?m:''})
+         .trim();
+    }while(v!==p);
+    return v;
+  }
+  function fill(r){
+    r.address=String(r.address||'').replace(/^[A-Za-z]\s+(?=[A-Z0-9])/,'');
+    r.name=r.name.replace(/\bAI\b(?= [A-Z])/,'Al');
+    r.rooms=r.rooms.map(function(x){return x.replace(/\s*(bed\S{0,3}\s*(&|and)?\s*)?br\w{1,3}k?[fd]a?st.*$/i,'').replace(/\s*\bbed\S?\s*&.*$/i,'').trim()}).filter(Boolean);
+    r.name=clean(r.name).replace(/(\s+[^A-Z0-9&(\s]\S*)+$/,'').replace(/(\s+([WwVvLl|]{2,5}|[—–_=~*]+))+$/,''); r.rooms=r.rooms.map(clean);
+    var card=[].find.call(document.querySelectorAll('.hotel-section'),function(el){return !$('hotelName_'+el.id.slice(6)).value.trim()});
+    if(!card){addHotel();card=list.lastElementChild}
+    var h=card.id.slice(6);
+    function set(id,v){if(v&&$(id))$(id).value=v}
+    set('hotelName_'+h,r.name); set('hotelCheckIn_'+h,r.checkIn); set('hotelCheckOut_'+h,r.checkOut); set('hotelAddress_'+h,r.address); set('hotelCity_'+h,r.city);
+    r.rooms.forEach(function(name,k){
+      while(card.querySelectorAll('.room-section').length<=k) addRoom(Number(h));
+      var rid=card.querySelectorAll('.room-section')[k].id.split('_')[2];
+      set('roomName_'+h+'_'+rid,name); set('roomMeals_'+h+'_'+rid,r.meals); set('roomAdults_'+h+'_'+rid,r.adults);
+    });
+    calcNights(Number(h));
+    var priced=false;
+    if(r.price&&$('hotelOnlyToggle').checked){
+      var names={KWD:'دينار كويتي',SAR:'ريال سعودي',AED:'درهم إماراتي',USD:'دولار أمريكي'};
+      setCurrency(r.currency,names[r.currency]); $('price').value=r.price; priced=true;
+    }
+    saveToStorage(); $('dest').dispatchEvent(new Event('input',{bubbles:true}));
+    var miss=[];
+    if(!r.name)miss.push('اسم الفندق'); if(!r.checkIn||!r.checkOut)miss.push('التواريخ'); if(!r.rooms.length)miss.push('الغرفة'); if(!r.meals)miss.push('الوجبات');
+    say('✅ تمت التعبئة، راجع البيانات. راجع عدد البالغين.'+(r.priceAlt?'\\n⚠️ في الصورة سعرين مختلفين: '+r.price+' و'+r.priceAlt+'، راجع السعر.':'')+(miss.length?'\nماقدرتش أقرأ: '+miss.join('، '):'')+(r.price&&!priced?'\nإجمالي الصورة '+r.price+' '+r.currency+' (ماتكتبش في خانة سعر الباقة)':''));
+  }
+  /* لكل خانة: القيمة اللي اتكررت في أكتر من قراءة، ولو اتساووا ناخد الأولى */
+  function merge(all){
+    function best(k,list){
+      var v=(list||all).map(function(x){return x[k]}).filter(Boolean), n=function(y){return v.filter(function(z){return z===y}).length};
+      return v.sort(function(x,y){return n(y)-n(x)})[0]||'';
+    }
+    var crumbs=all.filter(function(x){return x.crumb}), r={};
+    ['address','city','checkIn','checkOut','adults','meals','price','currency','priceAlt'].forEach(function(k){r[k]=best(k)});
+    r.name=best('name');
+    /* المسار العلوي مرجع للاسم لو قراءته أطول (فيها كلمة ساقطة من العنوان الكبير) */
+    var c=best('name',crumbs); if(c.length>r.name.length&&c.indexOf(r.name)>=0) r.name=c;
+    var rooms=all.map(function(x){return x.rooms.join('\n')}).filter(Boolean), m=best('v',rooms.map(function(v){return{v:v}}));
+    r.rooms=m?m.split('\n'):[];
+    return r;
+  }
+  async function read(f){
+    if(!f||busy) return; busy=true; box.classList.add('busy'); say('⏳ جاري قراءة الصورة... (أول مرة بتاخد وقت أطول)');
+    try{
+      await load();
+      /* 3 قراءات: الصورة زي ما هي (نص متفرق، ثم صفحة كاملة)، وبعدين بعد مسح الصور كاحتياطي */
+      var clear=await enlarge(f,true), all=[], w=await Tesseract.createWorker('eng');
+      try{
+        for(var q of [['11',clear],['3',clear],['3',await enlarge(f)]]){
+          await w.setParameters({tessedit_pageseg_mode:q[0]});
+          all.push(parse((await w.recognize(q[1])).data.text));
+        }
+      }finally{await w.terminate()}
+      var r=merge(all);
+      if(!r.name&&!r.checkIn&&!r.rooms.length) say('⚠️ مالقيتش بيانات فندق في الصورة. جرّب صورة أوضح.');
+      else fill(r);
+    }catch(e){console.warn(e);say('⚠️ القراءة فشلت. اتأكد من الإنترنت وجرّب تاني.')}
+    busy=false; box.classList.remove('busy');
+  }
+  box.addEventListener('paste',function(e){
+    var it=[].find.call(e.clipboardData.items,function(x){return x.type.indexOf('image/')===0});
+    if(it){e.preventDefault();read(it.getAsFile())}
+  });
+  box.onclick=function(){box.focus()};
+  pick.onclick=function(){file.click()};
+  file.onchange=function(){read(file.files[0]);file.value=''};
+  box.ondragover=function(e){e.preventDefault();box.classList.add('drag')};
+  box.ondragleave=function(){box.classList.remove('drag')};
+  box.ondrop=function(e){e.preventDefault();box.classList.remove('drag');read(e.dataTransfer.files[0])};
+  window.tlParseHotel=parse;
+})();
+</script>
+<style id="lamp">
+.tl-lamp-btn{position:fixed;top:72px;left:18px;z-index:999;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;border:1.5px solid var(--border-strong);background:var(--surface2);color:var(--gray);transition:color .3s,box-shadow .4s}
+.tl-lamp-btn svg{width:23px;height:23px}
+html.light-mode .tl-lamp-btn{display:none}
+/* ضوء خافت طالع من اللمبة نفسها. ألوان الصفحة زي ما هي */
+html.tl-lamp:not(.light-mode) body::after{content:'';position:fixed;inset:0;z-index:998;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle 90vmax at 40px 94px,rgba(255,184,107,.08),transparent),rgba(255,160,70,.075);animation:tlglow 1.2s ease both}
+@keyframes tlglow{from{opacity:0}}
+html.tl-lamp:not(.light-mode) .tl-lamp-btn{color:#ffd29a;border-color:rgba(255,196,128,.55);box-shadow:0 0 14px 2px rgba(255,180,100,.28),0 0 42px 12px rgba(255,165,80,.12)}
+</style>
+<script>
+(function(){
+  var root=document.documentElement, b=document.createElement('button');
+  b.type='button'; b.className='tl-lamp-btn'; b.title='نور دافي'; b.setAttribute('aria-label','نور دافي');
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>';
+  function set(on){root.classList.toggle('tl-lamp',on);b.setAttribute('aria-pressed',on)}
+  var saved=false; try{saved=localStorage.getItem('tlLamp')==='1'}catch(e){}
+  set(saved);
+  b.onclick=function(){var on=!root.classList.contains('tl-lamp');set(on);try{localStorage.setItem('tlLamp',on?'1':'0')}catch(e){}};
+  document.body.appendChild(b);
+})();
+</script>
+<style id="edges">
+.v2 .step{position:relative;border-top:1px solid var(--border)}
+.v2 .step::before{content:'';position:absolute;top:-1px;left:28px;right:28px;height:4px;border-radius:0 0 6px 6px;background:var(--c)}
+.v2 .tl-tools .btn{width:auto}
+html{overflow-x:clip!important}
+</style>
+<style id="fx">
+:root{--ease:cubic-bezier(.22,1,.36,1)}
+.btn,.add-btn,.tl-pick,.currency-badge,.tl-mode button,.theme-toggle-btn,.tl-lamp-btn{-webkit-tap-highlight-color:transparent;transition:translate .45s var(--ease),scale .25s var(--ease),box-shadow .45s var(--ease),background-color .3s,border-color .3s,color .3s!important}
+.btn:not(:disabled):hover,.add-btn:hover,.tl-pick:hover,.currency-badge:hover{translate:0 -2px;box-shadow:0 10px 22px -10px rgba(74,93,240,.55)!important}
+.btn:not(:disabled):active,.add-btn:active,.tl-pick:active,.currency-badge:active,.tl-mode button:active,.tl-lamp-btn:active{scale:.965;transition-duration:.08s!important}
+/* لمعة خفيفة ماشية ورا الماوس */
+@media(hover:hover){.btn:not(:disabled):hover,.add-btn:hover,.tl-pick:hover{background-image:radial-gradient(110px circle at var(--mx,50%) var(--my,50%),rgba(150,165,255,.24),transparent 70%)!important}}
+.fx-ring{position:fixed;border-radius:50%;pointer-events:none;z-index:10000;width:10px;height:10px;margin:-5px;border:1.5px solid var(--primary);animation:fxring .6s var(--ease) forwards}
+@keyframes fxring{to{scale:7;opacity:0}}
+.fx-spark{position:fixed;z-index:10000;pointer-events:none;width:8px;height:8px;margin:-4px;background:#ffd98a;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+/* المؤشر المنزلق بين أنواع العرض */
+.v2 .tl-mode{position:relative;isolation:isolate}
+.v2 .tl-mode .tl-pill{position:absolute;z-index:-1;left:0;top:4px;bottom:4px;border-radius:10px;background:linear-gradient(135deg,#4a5df0,#6f5cf2);box-shadow:0 8px 18px -8px rgba(74,93,240,.8);transition:translate .55s var(--ease),width .55s var(--ease)}
+.v2 .tl-mode button[aria-pressed]{background:transparent!important;border-color:transparent!important}
+.v2 .tl-mode button[aria-pressed=true]{color:#fff!important}
+input,select,textarea{transition:border-color .35s,box-shadow .45s var(--ease),background-color .35s!important}
+input[type=checkbox],input[type=radio]{accent-color:var(--primary)}
+/* قوايم الاختيار */
+@supports (appearance:base-select){
+  select,select::picker(select){appearance:base-select}
+  select{min-height:45px;align-items:center}
+  select::picker-icon{color:var(--gray);transition:rotate .35s var(--ease)}
+  select:open::picker-icon{rotate:180deg}
+  select::picker(select){margin-block:6px;padding:6px;border:1px solid var(--border-strong);border-radius:14px;background:var(--surface2);box-shadow:0 24px 50px -18px rgba(10,15,40,.45);max-height:min(320px,60vh);opacity:0;translate:0 -8px;transition:opacity .25s,translate .35s var(--ease),display .35s allow-discrete,overlay .35s allow-discrete}
+  select:open::picker(select){opacity:1;translate:0 0}
+  @starting-style{select:open::picker(select){opacity:0;translate:0 -8px}}
+  select option{padding:9px 12px;border-radius:9px;background:transparent;color:var(--white);cursor:pointer;transition:background-color .2s}
+  select option:hover,select option:focus-visible{background:var(--info-bg)}
+  select option:checked{background:var(--info-bg);font-weight:800}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after,::picker(select){transition:none!important}.fx-ring,.fx-spark{display:none}}
+</style>
+<script>
+(function(){
+  var calm=matchMedia('(prefers-reduced-motion: reduce)'), hit='.btn,.add-btn,.tl-pick,.currency-badge,.tl-mode button';
+  document.addEventListener('pointermove',function(e){
+    var b=e.target.closest&&e.target.closest(hit); if(!b)return;
+    var r=b.getBoundingClientRect(); b.style.setProperty('--mx',e.clientX-r.left+'px'); b.style.setProperty('--my',e.clientY-r.top+'px');
+  },{passive:true});
+  function bit(cls,x,y){var s=document.createElement('i');s.className=cls;s.style.left=x+'px';s.style.top=y+'px';document.body.appendChild(s);return s}
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest(hit); if(!b||b.disabled||calm.matches)return;
+    var r=b.getBoundingClientRect(), x=e.clientX||r.left+r.width/2, y=e.clientY||r.top+r.height/2;
+    var ring=bit('fx-ring',x,y); setTimeout(function(){ring.remove()},650);
+    /* شوية نجوم صغيرة مع زرار النسخ بس */
+    if(b.classList.contains('btn-copy')) for(var i=0;i<12;i++){
+      var s=bit('fx-spark',x,y), a=i/12*6.283, d=34+Math.random()*40;
+      s.animate([{translate:'0 0',scale:1,opacity:1},{translate:Math.cos(a)*d+'px '+Math.sin(a)*d+'px',scale:0,opacity:0,rotate:'180deg'}],{duration:650+Math.random()*250,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'}).onfinish=s.remove.bind(s);
+    }
+  },true);
+  document.querySelectorAll('.tl-mode').forEach(function(m){
+    var p=document.createElement('span'); p.className='tl-pill'; p.setAttribute('aria-hidden','true'); m.appendChild(p);
+    function move(){var a=m.querySelector('button[aria-pressed=true]');p.style.opacity=a?1:0;if(a){p.style.width=a.offsetWidth+'px';p.style.translate=a.offsetLeft+'px 0'}}
+    new MutationObserver(move).observe(m,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
+    new ResizeObserver(move).observe(m); move();
+  });
+})();
+</script>
+<style id="polish">
+button,select,input:not([type=checkbox]):not([type=radio]){font-family:"Segoe UI",Tahoma,Arial,sans-serif}
+:focus-visible{outline:2px solid #4f5ff0;outline-offset:2px}
+@media(max-width:600px){
+  body{padding-top:52px!important}
+  textarea::placeholder{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </body>
 </html>
